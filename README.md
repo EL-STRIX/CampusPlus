@@ -5,7 +5,7 @@
 [![Prisma](https://img.shields.io/badge/Prisma-v5.18-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![React](https://img.shields.io/badge/React-v18.3-61DAFB?logo=react&logoColor=black)](https://reactjs.org/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 > **CampusPlus** is a production-ready, full-stack campus facilities and laboratory hardware fault reporting platform. It bridges the gap between student lab issue reporting and facility maintenance workflows through frictionless reporting, automated deduplication, and complete lifecycle audit trails.
 
@@ -433,5 +433,5 @@ For in-depth architectural diagrams, database entity relationship schemas, API s
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
 
