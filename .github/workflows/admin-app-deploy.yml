@@ -1,18 +1,38 @@
-name: Admin App CI
+name: Admin App CI & Deploy
 
-on:
-  push:
-    branches: [main, staging]
-    paths: ['admin-app/**']
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   lint-and-build:
+    name: Lint & Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'admin-app/package-lock.json'
       - run: cd admin-app && npm ci
       - run: cd admin-app && npm run lint
       - run: cd admin-app && npm run build
+
+  deploy:
+    name: Package Admin App (Tag Publish)
+    needs: lint-and-build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'admin-app/package-lock.json'
+      - run: cd admin-app && npm ci
+      - run: cd admin-app && npm run build
+      - name: Upload Admin App Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-app-${{ github.ref_name }}
+          path: admin-app/dist/
