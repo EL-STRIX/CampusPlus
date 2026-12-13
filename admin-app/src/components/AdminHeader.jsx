@@ -16,16 +16,16 @@ export default function AdminHeader({ title, onMenuToggle }) {
         >
           <Menu className="w-5 h-5" strokeWidth={1.75} />
         </button>
-        <h1 className="font-headline font-semibold text-lg md:text-xl text-on-background tracking-tight">
+        <h1 className="font-headline font-semibold text-2xl text-on-background tracking-tight">
           {title}
         </h1>
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="hidden sm:inline text-[15px] font-mono font-semibold text-on-background">
+        <span className="hidden sm:inline text-base font-mono font-semibold text-on-background">
           @{user?.username || 'admin'}
         </span>
-        <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline font-semibold text-sm">
+        <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline font-semibold text-base">
           {user?.username?.charAt(0).toUpperCase() || 'A'}
         </div>
       </div>

@@ -42,10 +42,10 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
         to={item.path}
         onClick={handleNavClick}
         aria-current={active ? 'page' : undefined}
-        className={`relative flex items-center gap-3 px-3 h-10 rounded-lg font-headline text-[15px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+        className={`relative flex items-center gap-3 px-3 h-11 rounded-lg font-headline text-base transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
           active
-            ? 'bg-primary/[0.08] text-primary font-semibold ring-1 ring-inset ring-primary/15'
-            : 'text-on-surface-variant font-medium hover:bg-surface-container-low hover:text-on-background'
+            ? 'bg-primary/[0.09] text-primary font-semibold ring-1 ring-inset ring-primary/15'
+            : 'text-on-background/80 font-medium hover:bg-surface-container-low hover:text-on-background'
         }`}
       >
         {active && (
@@ -55,7 +55,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
           />
         )}
         <Icon
-          className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-primary' : 'text-on-surface-muted'}`}
+          className={`w-[19px] h-[19px] shrink-0 ${active ? 'text-primary' : 'text-on-surface-muted'}`}
           strokeWidth={active ? 1.75 : 1.5}
           aria-hidden="true"
         />
@@ -87,7 +87,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
             onClick={handleNavClick}
             className="flex items-center gap-3 text-on-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
           >
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5" fill="#004349" />
               <path
                 d="M12 7v10M7 12h10"
@@ -97,10 +97,10 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
               />
             </svg>
             <div className="flex flex-col leading-none">
-              <span className="font-headline text-[21px] font-semibold tracking-tight text-on-background">
+              <span className="font-headline text-[22px] font-semibold tracking-tight text-on-background">
                 CampusPlus
               </span>
-              <span className="text-xs font-mono font-medium text-primary mt-1">
+              <span className="text-[13px] font-mono font-semibold text-primary mt-1">
                 Admin
               </span>
             </div>
@@ -118,7 +118,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
         {/* Navigation Cluster */}
         <nav className="flex-1 overflow-y-auto px-3.5 py-5" aria-label="Admin navigation">
           <div>
-            <div className="px-3 pb-2 text-xs font-headline font-semibold text-on-surface-muted">
+            <div className="px-3 pb-2 text-[13px] font-headline font-semibold text-on-surface-muted">
               Operations
             </div>
             <div className="space-y-1">
@@ -127,7 +127,7 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
           </div>
 
           <div className="mt-6">
-            <div className="px-3 pb-2 text-xs font-headline font-semibold text-on-surface-muted">
+            <div className="px-3 pb-2 text-[13px] font-headline font-semibold text-on-surface-muted">
               Account
             </div>
             <div className="space-y-1">
@@ -142,16 +142,16 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
             <span className="text-sm font-sans font-medium text-on-surface-variant">
               Signed in
             </span>
-            <span className="text-[15px] font-mono font-semibold text-on-background truncate">
+            <span className="text-base font-mono font-semibold text-on-background truncate">
               @{user?.username || 'admin'}
             </span>
           </div>
           <button
             type="button"
             onClick={logout}
-            className="w-full flex items-center gap-3 px-3 h-10 rounded-lg font-headline text-[15px] font-medium text-on-surface-variant hover:text-error hover:bg-red-50/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/30"
+            className="w-full flex items-center gap-3 px-3 h-11 rounded-lg font-headline text-base font-medium text-on-background/80 hover:text-error hover:bg-red-50/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/30"
           >
-            <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} aria-hidden="true" />
+            <LogOut className="w-[19px] h-[19px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>Sign out</span>
           </button>
         </div>
