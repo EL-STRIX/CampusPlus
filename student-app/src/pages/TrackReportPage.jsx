@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, useParams } from 'react-router-dom';
+import { useSearchParams, useParams, Link } from 'react-router-dom';
 import {
   Search,
   X,
   Copy,
   Check,
   AlertTriangle,
-  Info,
   Layers,
   Link2,
   Wrench,
@@ -23,7 +22,26 @@ import { trackReport } from '../api/reports';
 import Button from '../components/Button';
 import Card from '../components/Card';
 
-const LOCAL_STORAGE_KEY = 'campusplus_tracked_tickets';
+const STATUS_LEGEND = [
+  {
+    step: '01',
+    dotClass: 'bg-on-surface-muted',
+    title: 'Open',
+    description: 'Logged in queue and awaiting technician dispatch.',
+  },
+  {
+    step: '02',
+    dotClass: 'bg-amber-600',
+    title: 'In progress',
+    description: 'Technician assigned and actively inspecting hardware.',
+  },
+  {
+    step: '03',
+    dotClass: 'bg-status-resolved',
+    title: 'Resolved',
+    description: 'Equipment repaired, tested, and verified operational.',
+  },
+];
 
 export default function TrackReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,7 +55,6 @@ export default function TrackReportPage() {
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState(false);
-  const [recentTickets, setRecentTickets] = useState([]);
 
   const apiBase = import.meta.env.VITE_API_BASE_URL
     ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
@@ -47,53 +64,6 @@ export default function TrackReportPage() {
     if (!url) return '';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return `${apiBase}${url}`;
-  };
-
-  // Load recent tickets from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setRecentTickets(parsed);
-        }
-      }
-    } catch {
-      // Ignore localStorage errors
-    }
-  }, []);
-
-  const saveRecentTicket = (ticketId, deviceType, roomName) => {
-    try {
-      const existing = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-      const filtered = existing.filter((item) => item.id !== ticketId);
-      const updated = [
-        {
-          id: ticketId,
-          deviceType: deviceType || 'Equipment',
-          roomName: roomName || 'Campus Room',
-          timestamp: new Date().toISOString(),
-        },
-        ...filtered,
-      ].slice(0, 5); // Keep up to 5 recent
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
-      setRecentTickets(updated);
-    } catch {
-      // Ignore
-    }
-  };
-
-  const removeRecentTicket = (e, ticketId) => {
-    e.stopPropagation();
-    try {
-      const existing = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
-      const updated = existing.filter((item) => item.id !== ticketId);
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
-      setRecentTickets(updated);
-    } catch {
-      // Ignore
-    }
   };
 
   // Fetch report data
@@ -114,12 +84,11 @@ export default function TrackReportPage() {
     try {
       const data = await trackReport(cleanId);
       setReport(data);
-      saveRecentTicket(data.id, data.deviceType, data.roomName);
     } catch (err) {
       setReport(null);
       setError(
         err.message ||
-          `We could not find any maintenance report with Ticket ID "${cleanId}". Please check the ID and try again.`
+          `No maintenance report matches Ticket ID "${cleanId}". Check the ID and try again.`
       );
     } finally {
       setLoading(false);
@@ -143,7 +112,7 @@ export default function TrackReportPage() {
     handleFetchReport(clean);
   };
 
-  const handleSelectRecent = (ticketId) => {
+  const handleSelectTicket = (ticketId) => {
     setTicketInput(ticketId);
     setSearchParams({ id: ticketId });
     handleFetchReport(ticketId);
@@ -220,23 +189,23 @@ export default function TrackReportPage() {
   return (
     <div className="flex-grow flex flex-col pt-10 pb-16 px-gutter max-w-container-max mx-auto w-full">
       {/* Page Header */}
-      <div className="max-w-2xl mx-auto w-full text-center mb-8">
-        <p className="text-sm font-medium text-primary mb-2">
+      <div className="max-w-3xl mx-auto w-full mb-6">
+        <span className="text-xs font-headline font-medium text-primary block mb-2">
           Ticket lookup
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-headline font-semibold text-on-background tracking-tight mb-3">
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-headline font-semibold text-on-background tracking-tight mb-2">
           Track report status
         </h1>
         <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-          Enter your Ticket ID to view maintenance progress, equipment details, and technician updates.
+          Enter your Ticket ID to check current maintenance progress and technician notes.
         </p>
       </div>
 
       {/* Search Bar Card */}
-      <div className="max-w-3xl mx-auto w-full mb-8">
+      <div className="max-w-3xl mx-auto w-full mb-6">
         <form
           onSubmit={handleSearchSubmit}
-          className="bg-surface-container-lowest p-2.5 sm:p-3 rounded-2xl shadow-card border border-on-background/10 flex flex-col sm:flex-row items-stretch gap-2.5 transition-[border-color,box-shadow] duration-150 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary"
+          className="bg-surface-container-lowest p-2 sm:p-2.5 rounded-2xl shadow-card border border-on-background/10 flex flex-col sm:flex-row items-stretch gap-2 transition-[border-color,box-shadow] duration-150 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary"
         >
           <div className="relative flex-grow flex items-center">
             <Search
@@ -250,7 +219,7 @@ export default function TrackReportPage() {
               onChange={(e) => setTicketInput(e.target.value)}
               placeholder="Paste Ticket ID (e.g. 550e8400-e29b-41d4-a716-446655440000)"
               aria-label="Ticket ID"
-              className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-transparent text-on-background placeholder:text-on-surface-muted placeholder:font-sans focus:outline-none"
+              className="w-full min-h-[44px] pl-10 pr-10 py-2 rounded-xl text-sm font-mono tabular-nums bg-transparent text-on-background placeholder:text-on-surface-muted placeholder:font-sans focus:outline-none"
             />
             {ticketInput && (
               <button
@@ -276,71 +245,41 @@ export default function TrackReportPage() {
             size="md"
             loading={loading}
             disabled={!ticketInput.trim() || loading}
-            className="sm:w-auto px-6"
+            className="sm:w-auto px-6 whitespace-nowrap shrink-0"
           >
             Track status
           </Button>
         </form>
-
-        {/* Recent Search Pills */}
-        {recentTickets.length > 0 && !report && !loading && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
-            <span className="text-xs font-medium text-on-surface-muted">Recent tickets:</span>
-            {recentTickets.map((t) => (
-              <div
-                key={t.id}
-                className="inline-flex items-center rounded-lg bg-surface-container-lowest border border-on-background/10 overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleSelectRecent(t.id)}
-                  className="inline-flex items-center gap-1.5 min-h-[32px] pl-2.5 pr-1.5 py-1 text-xs font-mono tabular-nums text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors"
-                  title={`Track ${t.deviceType} in ${t.roomName}`}
-                >
-                  <span>{t.id.slice(0, 8)}</span>
-                  <span className="text-[11px] text-on-surface-muted font-sans">
-                    · {t.deviceType}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => removeRecentTicket(e, t.id)}
-                  className="min-w-[28px] min-h-[32px] flex items-center justify-center text-on-surface-muted hover:text-status-rejected hover:bg-surface-container transition-colors"
-                  title="Remove from history"
-                  aria-label={`Remove ticket ${t.id.slice(0, 8)} from history`}
-                >
-                  <X className="w-3 h-3" strokeWidth={1.75} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Loading Skeleton */}
       {loading && (
-        <div className="max-w-4xl mx-auto w-full animate-pulse space-y-6">
-          <div className="h-40 bg-surface-container-low rounded-2xl border border-on-background/10" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-2 h-64 bg-surface-container-low rounded-2xl border border-on-background/10" />
-            <div className="h-64 bg-surface-container-low rounded-2xl border border-on-background/10" />
+        <div className="max-w-3xl mx-auto w-full animate-pulse space-y-5">
+          <div className="h-44 bg-surface-container-low rounded-2xl border border-on-background/10" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="h-52 bg-surface-container-low rounded-2xl border border-on-background/10" />
+            <div className="h-52 bg-surface-container-low rounded-2xl border border-on-background/10" />
           </div>
         </div>
       )}
 
       {/* Error / Not Found Message */}
       {error && !loading && (
-        <Card className="max-w-2xl mx-auto w-full bg-red-50/60 border-status-rejected/25 text-center animate-fadeIn" padding="lg">
-          <div className="w-12 h-12 rounded-xl bg-red-100 text-status-rejected mx-auto mb-4 flex items-center justify-center">
-            <AlertTriangle className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+        <Card className="max-w-3xl mx-auto w-full bg-red-50/60 border-status-rejected/25 animate-fadeIn" padding="lg">
+          <div className="flex items-start gap-3 mb-5">
+            <div className="w-10 h-10 rounded-lg bg-red-100 text-status-rejected shrink-0 flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="text-lg font-headline font-semibold text-on-background mb-1">
+                Report not found
+              </h2>
+              <p className="text-sm text-on-surface-variant leading-relaxed">
+                {error}
+              </p>
+            </div>
           </div>
-          <h2 className="text-xl font-headline font-semibold text-on-background mb-2">
-            Report not found
-          </h2>
-          <p className="text-sm text-on-surface-variant mb-6 leading-relaxed max-w-md mx-auto">
-            {error}
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button
               type="button"
               variant="outline"
@@ -365,41 +304,53 @@ export default function TrackReportPage() {
         </Card>
       )}
 
-      {/* Empty State (When no ticket is queried yet) */}
+      {/* Empty State: Status Stage Reference */}
       {!report && !error && !loading && (
-        <Card className="max-w-2xl mx-auto w-full text-center animate-fadeIn" padding="lg">
-          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary mx-auto mb-4 flex items-center justify-center">
-            <Search className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
+        <Card className="max-w-3xl mx-auto w-full overflow-hidden animate-fadeIn" padding="none">
+          <div className="px-6 py-4 border-b border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span className="text-xs font-headline font-semibold text-on-background">
+              Repair status stages
+            </span>
+            <span className="text-xs font-mono text-on-surface-muted tabular-nums">
+              Format: UUID (from confirmation receipt)
+            </span>
           </div>
-          <h2 className="text-xl font-headline font-semibold text-on-background mb-2">
-            Check maintenance progress
-          </h2>
-          <p className="text-sm text-on-surface-variant max-w-md mx-auto mb-6 leading-relaxed">
-            Paste your Ticket ID above to see current repair status, equipment details, and technician notes.
-          </p>
 
-          <div className="bg-surface-container-low p-5 rounded-xl border border-on-background/10 max-w-md mx-auto text-left">
-            <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-2.5">
-              <Info className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Where to find your Ticket ID</span>
-            </div>
-            <ul className="text-xs text-on-surface-variant space-y-2 leading-relaxed">
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-medium">•</span>
-                <span>Shown on the <strong className="text-on-background font-medium">confirmation page</strong> immediately after submitting a fault report.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-primary font-medium">•</span>
-                <span>Uses UUID format such as <code className="font-mono text-on-background bg-surface-container-lowest px-1.5 py-0.5 rounded border border-on-background/10">550e8400-e29b-41d4-a716-446655440000</code>.</span>
-              </li>
-            </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-on-background/10">
+            {STATUS_LEGEND.map((item) => (
+              <div key={item.step} className="p-5 sm:p-6 flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-sm font-headline font-semibold text-on-background">
+                    <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
+                    <span>{item.title}</span>
+                  </span>
+                  <span className="font-mono text-xs text-on-surface-muted tabular-nums">
+                    {item.step}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="px-6 py-3.5 bg-surface-container-low/60 border-t border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-on-surface-variant">
+            <span>Ticket IDs are issued on the confirmation page immediately after submission.</span>
+            <Link
+              to="/report"
+              className="inline-flex items-center gap-1 font-medium text-primary hover:underline whitespace-nowrap"
+            >
+              <span>Report a fault</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </Link>
           </div>
         </Card>
       )}
 
       {/* Main Report Details Display */}
       {report && !loading && (
-        <div className="max-w-4xl mx-auto w-full space-y-6 animate-fadeIn">
+        <div className="max-w-3xl mx-auto w-full space-y-6 animate-fadeIn">
           {/* Top Status Banner Card */}
           <Card padding="lg">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-on-background/10">
@@ -414,7 +365,7 @@ export default function TrackReportPage() {
                   <button
                     type="button"
                     onClick={handleCopyId}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors inline-flex items-center gap-1.5"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     title="Copy Ticket ID"
                   >
                     {copied ? (
@@ -437,7 +388,7 @@ export default function TrackReportPage() {
 
               {/* Status Badge */}
               <div
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-semibold ${currentStatusConfig.badgeBg}`}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 ${currentStatusConfig.badgeBg}`}
               >
                 <span className={`w-2 h-2 rounded-full ${currentStatusConfig.dotBg}`} />
                 <span>{currentStatusConfig.label}</span>
@@ -577,7 +528,7 @@ export default function TrackReportPage() {
                     Consolidated into{' '}
                     <button
                       type="button"
-                      onClick={() => handleSelectRecent(report.mergedInto)}
+                      onClick={() => handleSelectTicket(report.mergedInto)}
                       className="font-mono font-semibold text-primary underline hover:text-primary-container inline-flex items-center gap-0.5"
                     >
                       <span>{report.mergedInto}</span>
