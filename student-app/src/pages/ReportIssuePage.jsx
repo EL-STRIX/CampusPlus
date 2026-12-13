@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, ShieldCheck } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { getDepartments, submitFaultReport } from '../api/reports';
 import { FALLBACK_DEPARTMENTS } from '../constants/referenceCatalog';
 import Button from '../components/Button';
@@ -625,96 +625,23 @@ export default function ReportIssuePage() {
     }
   };
 
-  const hasPhoto = Boolean(photoFile);
-  const hasStudent = Boolean(
-    studentCode.trim() &&
-      (selectedDept === 'OTHER'
-        ? customDepartment.trim() && customStream.trim()
-        : selectedDept &&
-          selectedStream &&
-          (selectedStream !== 'OTHER_STREAM' || customStream.trim()))
-  );
-  const hasLocation = Boolean(buildingName.trim() && roomName.trim());
-  const hasDevice = Boolean(
-    deviceType &&
-      (deviceType !== 'OTHER_DEVICE' || customDeviceType.trim()) &&
-      (numberNotVisible || deviceNumber.trim())
-  );
-
-  const checklist = [
-    { step: '01', href: '#section-photo', label: 'Equipment photo', done: hasPhoto },
-    { step: '02', href: '#section-student', label: 'Student & branch', done: hasStudent },
-    { step: '03', href: '#section-location', label: 'Building & room', done: hasLocation },
-    { step: '04', href: '#section-equipment', label: 'Equipment & tag', done: hasDevice },
-  ];
-
-  const completedCount = checklist.filter((c) => c.done).length;
-
   return (
-    <div className="pt-10 pb-16 px-gutter max-w-container-max mx-auto w-full flex-grow">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: Title & Sticky Progress Rail */}
-        <aside className="lg:col-span-4 flex flex-col justify-start lg:sticky lg:top-24">
-          <span className="text-xs font-headline font-medium text-primary mb-2">
-            Service request
-          </span>
-          <h1 className="text-3xl font-headline font-semibold text-on-background mb-2.5 tracking-tight">
-            Report a fault
-          </h1>
-          <p className="text-sm font-sans text-on-surface-variant mb-6 leading-relaxed">
-            Log broken classroom or lab hardware in four steps. Matching reports merge automatically.
-          </p>
+    <div className="pt-10 pb-16 px-gutter max-w-3xl mx-auto w-full flex-grow">
+      {/* Page Header */}
+      <div className="mb-8">
+        <span className="text-xs font-headline font-medium text-primary block mb-2">
+          Service request
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-headline font-semibold text-on-background mb-2.5 tracking-tight">
+          Report a fault
+        </h1>
+        <p className="text-sm sm:text-base font-sans text-on-surface-variant leading-relaxed">
+          Log broken classroom or lab hardware in four steps. Matching reports merge automatically.
+        </p>
+      </div>
 
-          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-on-background/10 shadow-subtle flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-headline font-semibold text-sm text-on-background">
-                Report checklist
-              </h2>
-              <span className="font-mono text-xs font-medium text-primary tabular-nums">
-                {completedCount}/4
-              </span>
-            </div>
-
-            {/* Thin Progress Bar */}
-            <div className="h-1.5 w-full rounded-full bg-surface-container overflow-hidden">
-              <div
-                className="h-full bg-primary transition-[width] duration-300 ease-out"
-                style={{ width: `${(completedCount / 4) * 100}%` }}
-              />
-            </div>
-
-            <nav aria-label="Form sections" className="flex flex-col gap-1">
-              {checklist.map((item) => (
-                <a
-                  key={item.step}
-                  href={item.href}
-                  className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-surface-container-low transition-colors group"
-                >
-                  <span
-                    className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 font-mono text-[11px] font-medium transition-colors ${
-                      item.done
-                        ? 'bg-status-resolved text-white'
-                        : 'bg-surface-container text-on-surface-variant group-hover:text-on-background'
-                    }`}
-                  >
-                    {item.done ? <Check className="w-3.5 h-3.5" strokeWidth={2.25} /> : item.step}
-                  </span>
-                  <span className={`text-xs font-sans ${item.done ? 'text-on-background font-medium' : 'text-on-surface-variant group-hover:text-on-background'}`}>
-                    {item.label}
-                  </span>
-                </a>
-              ))}
-            </nav>
-
-            <div className="pt-3 border-t border-on-background/10 flex items-center gap-2 text-xs text-on-surface-muted">
-              <ShieldCheck className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} />
-              <span>Zero login · Live camera required</span>
-            </div>
-          </div>
-        </aside>
-
-        {/* Right Column: Structured Section Cards */}
-        <div className="lg:col-span-8">
+      {/* Main Form */}
+      <div>
           {submitError && (
             <div className="mb-5 p-4 rounded-xl bg-error-container/40 border border-error/30 text-error text-sm font-sans flex items-start gap-3 animate-fadeIn">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} />
@@ -1055,7 +982,6 @@ export default function ReportIssuePage() {
               </Button>
             </div>
           </form>
-        </div>
       </div>
     </div>
   );
