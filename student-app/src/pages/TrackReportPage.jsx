@@ -11,7 +11,6 @@ import {
   Wrench,
   CheckCircle2,
   Clock,
-  Image as ImageIcon,
   Maximize2,
   ClipboardList,
   Plus,
@@ -277,6 +276,39 @@ export default function TrackReportPage() {
     }
   }, []);
 
+  // Silent real-time background refresh every 15s (and when tab refocuses) for open/in-progress tickets
+  useEffect(() => {
+    const activeId = report?.id;
+    const isFinal = report?.status === 'resolved' || report?.status === 'rejected';
+    if (!activeId || isFinal) return undefined;
+
+    let cancelled = false;
+    const refreshSilently = async () => {
+      try {
+        const fresh = await trackReport(activeId);
+        if (!cancelled && fresh) {
+          setReport(fresh);
+        }
+      } catch {
+        // Keep current visible ticket snapshot on transient background poll failure
+      }
+    };
+
+    const intervalId = setInterval(refreshSilently, 15000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshSilently();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [report?.id, report?.status]);
+
   // Sync with URL param
   useEffect(() => {
     if (queryId) {
@@ -489,348 +521,408 @@ export default function TrackReportPage() {
       {/* Empty State: Hero-Style Tracking Diagram */}
       {!report && !error && !loading && <TrackingFlowDiagram />}
 
-      {/* Main Report Details Display */}
+      {/* Main Report Details Display — Unified Hero-Style Ticket Card */}
       {report && !loading && (
-        <div className="max-w-3xl mx-auto w-full space-y-6 animate-fadeIn">
-          {/* Top Status Banner Card */}
-          <Card padding="lg">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-on-background/10">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-on-surface-muted">
-                    Ticket ID
-                  </span>
-                  <span className="font-mono text-xs sm:text-sm font-semibold tabular-nums text-on-background bg-surface-container-low px-2.5 py-1 rounded-lg border border-on-background/10 select-all">
-                    {report.id}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyId}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                    title="Copy Ticket ID"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-status-resolved" strokeWidth={2} aria-hidden="true" />
-                        <span className="text-status-resolved">Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <p className="text-xs text-on-surface-variant tabular-nums">
-                  Reported on <strong className="font-medium text-on-background">{formatDate(report.createdAt)}</strong>
-                </p>
+        <Card className="max-w-3xl mx-auto w-full overflow-hidden animate-fadeIn" padding="none">
+          {/* Top Header Strip */}
+          <div className="px-6 py-4 border-b border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-xs sm:text-sm font-semibold tabular-nums text-on-background select-all break-all sm:break-normal">
+                  {report.id}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyId}
+                  className="min-h-[28px] px-2 py-0.5 rounded-md text-xs font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                  title="Copy Ticket ID"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-status-resolved" strokeWidth={2} aria-hidden="true" />
+                      <span className="text-status-resolved">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               </div>
-
-              {/* Status Badge */}
-              <div
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 ${currentStatusConfig.badgeBg}`}
-              >
-                <span className={`w-2 h-2 rounded-full ${currentStatusConfig.dotBg}`} />
-                <span>{currentStatusConfig.label}</span>
-              </div>
+              <p className="text-xs text-on-surface-muted tabular-nums">
+                Reported {formatDate(report.createdAt)}
+              </p>
             </div>
 
-            {/* Workflow Progress Stepper (if not rejected) */}
-            {report.status !== 'rejected' ? (
-              <div className="pt-8 pb-3">
-                <div className="relative flex items-center justify-between max-w-2xl mx-auto">
-                  {/* Connecting Line Background */}
-                  <div className="absolute left-6 right-6 top-5 h-0.5 bg-surface-container-highest z-0" />
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 w-fit ${currentStatusConfig.badgeBg}`}
+            >
+              <span className={`w-2 h-2 rounded-full ${currentStatusConfig.dotBg}`} />
+              <span>{currentStatusConfig.label}</span>
+            </div>
+          </div>
 
-                  {/* Active Progress Fill */}
-                  <div
-                    className="absolute left-6 top-5 h-0.5 bg-primary transition-[width] duration-500 z-0"
-                    style={{
-                      width:
-                        currentStatusConfig.stepIndex === 1
-                          ? '0%'
-                          : currentStatusConfig.stepIndex === 2
-                          ? 'calc(50% - 24px)'
-                          : 'calc(100% - 48px)',
-                    }}
-                  />
+          {/* Live Hero-Style Status Pipeline */}
+          {report.status !== 'rejected' ? (
+            <div className="px-6 py-6 border-b border-on-background/10">
+              {(() => {
+                const inProgressEntry = report.statusHistory?.find((h) => h.status === 'in_progress');
+                const stageOneDone = currentStatusConfig.stepIndex > 1;
+                const stageTwoActive = currentStatusConfig.stepIndex === 2;
+                const stageTwoDone = currentStatusConfig.stepIndex > 2;
+                const stageThreeDone = currentStatusConfig.stepIndex === 3;
 
-                  {/* Step 1: Submitted */}
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-200 ${
-                        currentStatusConfig.stepIndex >= 1
-                          ? 'bg-primary border-primary text-on-primary'
-                          : 'bg-surface-container-lowest border-on-background/15 text-on-surface-muted'
-                      }`}
-                    >
-                      <Check className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
-                    </div>
-                    <span className="text-xs font-headline font-semibold text-on-background mt-2.5 text-center">
-                      1. Logged
-                    </span>
-                    <span className="text-[11px] text-on-surface-muted hidden sm:block text-center">
-                      Report received
-                    </span>
-                  </div>
-
-                  {/* Step 2: In Progress */}
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-200 ${
-                        currentStatusConfig.stepIndex >= 3
-                          ? 'bg-primary border-primary text-on-primary'
-                          : currentStatusConfig.stepIndex === 2
-                          ? 'bg-amber-600 border-amber-600 text-white'
-                          : 'bg-surface-container-lowest border-on-background/15 text-on-surface-muted'
-                      }`}
-                    >
-                      {currentStatusConfig.stepIndex >= 3 ? (
-                        <Check className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
-                      ) : (
-                        <Wrench className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-                      )}
-                    </div>
-                    <span className="text-xs font-headline font-semibold text-on-background mt-2.5 text-center">
-                      2. In progress
-                    </span>
-                    <span className="text-[11px] text-on-surface-muted hidden sm:block text-center">
-                      Technician assigned
-                    </span>
-                  </div>
-
-                  {/* Step 3: Resolved */}
-                  <div className="relative z-10 flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors duration-200 ${
-                        currentStatusConfig.stepIndex >= 3
-                          ? 'bg-status-resolved border-status-resolved text-white'
-                          : 'bg-surface-container-lowest border-on-background/15 text-on-surface-muted'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                    </div>
-                    <span className="text-xs font-headline font-semibold text-on-background mt-2.5 text-center">
-                      3. Resolved
-                    </span>
-                    <span className="text-[11px] text-on-surface-muted hidden sm:block text-center">
-                      Repaired & tested
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-center text-xs sm:text-sm text-on-surface-variant mt-6 bg-surface-container-low py-2.5 px-4 rounded-xl max-w-xl mx-auto border border-on-background/10">
-                  {currentStatusConfig.description}
-                </p>
-              </div>
-            ) : (
-              /* Rejection Callout */
-              <div className="pt-6 pb-2">
-                <div className="bg-red-50 border border-status-rejected/25 rounded-xl p-4 sm:p-5 text-left flex items-start gap-3">
-                  <XCircle className="w-5 h-5 text-status-rejected shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-                  <div>
-                    <span className="font-headline font-semibold text-sm text-status-rejected block mb-1">
-                      Reason for closure
-                    </span>
-                    <p className="text-xs text-on-surface-variant leading-relaxed">
-                      {report.rejectionReason ||
-                        'This ticket was closed by facilities management (for example: duplicate report, replaced hardware, or inspection confirmed normal operation).'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Community Multi-Report Boost Banner */}
-            {report.reportCount > 1 && (
-              <div className="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300/70 flex items-start gap-3">
-                <Layers className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-                <div className="text-xs text-on-background">
-                  <span className="font-headline font-semibold text-amber-900 block mb-0.5 tabular-nums">
-                    Priority elevated — reported by {report.reportCount} students
-                  </span>
-                  <span className="text-on-surface-variant leading-relaxed">
-                    Multiple students flagged this equipment, boosting queue priority for technician dispatch.
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Merged Notice */}
-            {report.mergedInto && (
-              <div className="mt-4 p-4 rounded-xl bg-primary/5 border border-primary/20 flex items-start gap-3">
-                <Link2 className="w-4 h-4 text-primary shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
-                <div className="text-xs text-on-background">
-                  <span className="font-headline font-semibold text-primary block mb-0.5">
-                    Merged into master ticket
-                  </span>
-                  <span className="text-on-surface-variant leading-relaxed">
-                    Consolidated into{' '}
-                    <button
-                      type="button"
-                      onClick={() => handleSelectTicket(report.mergedInto)}
-                      className="font-mono font-semibold text-primary underline hover:text-primary-container inline-flex items-center gap-0.5"
-                    >
-                      <span>{report.mergedInto}</span>
-                      <ArrowRight className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                    </button>{' '}
-                    for unified servicing.
-                  </span>
-                </div>
-              </div>
-            )}
-          </Card>
-
-          {/* Main Details & Photo Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            {/* Left Column: Equipment & Location Details + Audit Log */}
-            <div className={report.photoUrl ? 'md:col-span-7 space-y-6' : 'md:col-span-12 space-y-6'}>
-              <Card padding="md">
-                <h2 className="text-base font-headline font-semibold text-on-background mb-5 flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                  Equipment & location details
-                </h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                  <div className="p-3.5 rounded-xl bg-surface-container-low border border-on-background/10">
-                    <span className="text-on-surface-muted font-medium block mb-1">
-                      Equipment type
-                    </span>
-                    <span className="font-headline font-semibold text-on-background text-sm">
-                      {report.deviceType}
-                    </span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-surface-container-low border border-on-background/10">
-                    <span className="text-on-surface-muted font-medium block mb-1">
-                      Asset / tag number
-                    </span>
-                    <span className="font-mono font-semibold tabular-nums text-on-background text-sm">
-                      {report.deviceNumberVisible && report.deviceNumber
-                        ? report.deviceNumber
-                        : 'Not visible / missing tag'}
-                    </span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-surface-container-low border border-on-background/10">
-                    <span className="text-on-surface-muted font-medium block mb-1">
-                      Campus building
-                    </span>
-                    <span className="font-headline font-semibold text-on-background text-sm">
-                      {report.buildingName || 'Main Campus'}
-                    </span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-surface-container-low border border-on-background/10">
-                    <span className="text-on-surface-muted font-medium block mb-1">
-                      Room / lab number
-                    </span>
-                    <span className="font-headline font-semibold text-on-background text-sm tabular-nums">
-                      {report.roomName || 'Lab Room'}
-                    </span>
-                  </div>
-
-                  {report.labType && (
-                    <div className="sm:col-span-2 p-3.5 rounded-xl bg-surface-container-low border border-on-background/10">
-                      <span className="text-on-surface-muted font-medium block mb-1">
-                        Laboratory specialization
-                      </span>
-                      <span className="font-headline font-semibold text-on-background text-sm">
-                        {report.labType}
-                      </span>
-                    </div>
-                  )}
-
-                  {report.resolvedAt && (
-                    <div className="sm:col-span-2 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-emerald-800 font-medium block mb-1">
-                        Resolved on
-                      </span>
-                      <span className="font-headline font-semibold text-emerald-900 text-sm tabular-nums">
-                        {formatDate(report.resolvedAt)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </Card>
-
-              {/* Status Transition Audit Log */}
-              {report.statusHistory && report.statusHistory.length > 0 && (
-                <Card padding="md">
-                  <h2 className="text-base font-headline font-semibold text-on-background mb-5 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                    Maintenance activity log
-                  </h2>
-
-                  <div className="space-y-4 relative pl-4 border-l-2 border-primary/20 ml-2">
-                    {/* Initial Submission Log */}
-                    <div className="relative">
-                      <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-surface-container-lowest" />
-                      <div className="text-xs">
-                        <span className="font-headline font-semibold text-on-background block">
-                          Report received & queued
-                        </span>
-                        <span className="text-[11px] text-on-surface-muted tabular-nums">
-                          {formatDate(report.createdAt)} · Automated campus intake
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Historical Updates */}
-                    {report.statusHistory.map((hist) => (
-                      <div key={hist.id} className="relative">
-                        <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary-container ring-4 ring-surface-container-lowest" />
-                        <div className="text-xs">
-                          <span className="font-headline font-semibold text-on-background block">
-                            Status updated to{' '}
-                            <span className="capitalize text-primary">
-                              {hist.status.replace('_', ' ')}
-                            </span>
-                          </span>
-                          <span className="text-[11px] text-on-surface-muted tabular-nums">
-                            {formatDate(hist.changedAt)} · {hist.changedBy || 'Facilities staff'}
+                return (
+                  <>
+                    {/* Desktop / Tablet Horizontal Node Flow */}
+                    <div className="hidden sm:grid sm:grid-cols-[1fr_36px_1fr_36px_1fr] items-center">
+                      {/* Node 1: Logged */}
+                      <div
+                        className={`rounded-xl border p-3 transition-colors ${
+                          currentStatusConfig.stepIndex === 1
+                            ? 'bg-primary border-primary text-on-primary shadow-subtle'
+                            : stageOneDone
+                            ? 'bg-surface-container-low border-primary/30 text-on-background'
+                            : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <Check
+                            className={`w-4 h-4 ${
+                              currentStatusConfig.stepIndex === 1 ? 'text-white' : 'text-primary'
+                            }`}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`font-mono text-[11px] tabular-nums ${
+                              currentStatusConfig.stepIndex === 1 ? 'text-white/75' : 'text-on-surface-muted'
+                            }`}
+                          >
+                            01
                           </span>
                         </div>
+                        <div className="text-xs font-headline font-semibold leading-tight">
+                          Logged
+                        </div>
+                        <div
+                          className={`text-[11px] mt-0.5 truncate tabular-nums ${
+                            currentStatusConfig.stepIndex === 1 ? 'text-white/80' : 'text-on-surface-muted'
+                          }`}
+                        >
+                          {formatDate(report.createdAt)}
+                        </div>
                       </div>
-                    ))}
+
+                      {/* Connector 1 -> 2 */}
+                      <svg viewBox="0 0 36 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+                        <line
+                          x1="0"
+                          y1="12"
+                          x2="36"
+                          y2="12"
+                          stroke={stageOneDone ? '#004349' : 'rgba(20,25,26,0.14)'}
+                          strokeWidth="1.5"
+                        />
+                        {currentStatusConfig.stepIndex === 1 && (
+                          <line
+                            x1="0"
+                            y1="12"
+                            x2="36"
+                            y2="12"
+                            stroke="#004349"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            className="diagram-trace"
+                          />
+                        )}
+                      </svg>
+
+                      {/* Node 2: In progress */}
+                      <div
+                        className={`rounded-xl border p-3 transition-colors ${
+                          stageTwoActive
+                            ? 'bg-amber-600 border-amber-600 text-white shadow-subtle'
+                            : stageTwoDone
+                            ? 'bg-surface-container-low border-primary/30 text-on-background'
+                            : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <Wrench
+                            className={`w-4 h-4 ${
+                              stageTwoActive
+                                ? 'text-white'
+                                : stageTwoDone
+                                ? 'text-primary'
+                                : 'text-on-surface-muted'
+                            }`}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`font-mono text-[11px] tabular-nums ${
+                              stageTwoActive ? 'text-white/80' : 'text-on-surface-muted'
+                            }`}
+                          >
+                            02
+                          </span>
+                        </div>
+                        <div
+                          className={`text-xs font-headline font-semibold leading-tight ${
+                            stageTwoActive || stageTwoDone ? '' : 'text-on-background'
+                          }`}
+                        >
+                          In progress
+                        </div>
+                        <div
+                          className={`text-[11px] mt-0.5 truncate tabular-nums ${
+                            stageTwoActive ? 'text-white/85' : 'text-on-surface-muted'
+                          }`}
+                        >
+                          {inProgressEntry
+                            ? formatDate(inProgressEntry.changedAt)
+                            : stageTwoDone
+                            ? 'Completed'
+                            : 'Technician review'}
+                        </div>
+                      </div>
+
+                      {/* Connector 2 -> 3 */}
+                      <svg viewBox="0 0 36 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+                        <line
+                          x1="0"
+                          y1="12"
+                          x2="36"
+                          y2="12"
+                          stroke={stageThreeDone ? '#047857' : 'rgba(20,25,26,0.14)'}
+                          strokeWidth="1.5"
+                        />
+                        {stageTwoActive && (
+                          <line
+                            x1="0"
+                            y1="12"
+                            x2="36"
+                            y2="12"
+                            stroke="#b45309"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            className="diagram-trace"
+                          />
+                        )}
+                      </svg>
+
+                      {/* Node 3: Resolved */}
+                      <div
+                        className={`rounded-xl border p-3 transition-colors ${
+                          stageThreeDone
+                            ? 'bg-status-resolved border-status-resolved text-white shadow-subtle'
+                            : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <CheckCircle2
+                            className={`w-4 h-4 ${
+                              stageThreeDone ? 'text-white' : 'text-on-surface-muted'
+                            }`}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={`font-mono text-[11px] tabular-nums ${
+                              stageThreeDone ? 'text-white/80' : 'text-on-surface-muted'
+                            }`}
+                          >
+                            03
+                          </span>
+                        </div>
+                        <div
+                          className={`text-xs font-headline font-semibold leading-tight ${
+                            stageThreeDone ? '' : 'text-on-background'
+                          }`}
+                        >
+                          Resolved
+                        </div>
+                        <div
+                          className={`text-[11px] mt-0.5 truncate tabular-nums ${
+                            stageThreeDone ? 'text-white/85' : 'text-on-surface-muted'
+                          }`}
+                        >
+                          {report.resolvedAt ? formatDate(report.resolvedAt) : 'Pending fix'}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Compact Mobile Vertical Flow */}
+                    <div className="sm:hidden flex flex-col gap-2">
+                      <div className="rounded-xl border border-primary/30 bg-surface-container-low p-3 flex items-center justify-between">
+                        <span className="text-xs font-headline font-semibold text-on-background">01 · Logged</span>
+                        <span className="text-[11px] text-on-surface-muted tabular-nums">{formatDate(report.createdAt)}</span>
+                      </div>
+                      <div
+                        className={`rounded-xl border p-3 flex items-center justify-between ${
+                          stageTwoActive
+                            ? 'bg-amber-50 border-amber-300 text-amber-950'
+                            : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                        }`}
+                      >
+                        <span className="text-xs font-headline font-semibold">02 · In progress</span>
+                        <span className="text-[11px] tabular-nums">
+                          {inProgressEntry ? formatDate(inProgressEntry.changedAt) : stageTwoDone ? 'Completed' : 'Pending'}
+                        </span>
+                      </div>
+                      <div
+                        className={`rounded-xl border p-3 flex items-center justify-between ${
+                          stageThreeDone
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                            : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                        }`}
+                      >
+                        <span className="text-xs font-headline font-semibold">03 · Resolved</span>
+                        <span className="text-[11px] tabular-nums">
+                          {report.resolvedAt ? formatDate(report.resolvedAt) : 'Pending'}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          ) : (
+            /* Rejection Strip */
+            <div className="px-6 py-5 border-b border-on-background/10 bg-red-50/70 flex items-start gap-3">
+              <XCircle className="w-5 h-5 text-status-rejected shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+              <div>
+                <span className="font-headline font-semibold text-sm text-status-rejected block mb-0.5">
+                  Reason for closure
+                </span>
+                <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                  {report.rejectionReason ||
+                    'Closed by facilities management (duplicate report, replaced hardware, or verified operational).'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Community Multi-Report Priority Strip */}
+          {report.reportCount > 1 && (
+            <div className="px-6 py-3.5 border-b border-on-background/10 bg-amber-50/70 flex items-center gap-2.5 text-xs">
+              <Layers className="w-4 h-4 text-amber-800 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="font-medium text-amber-950 tabular-nums">
+                Priority elevated — reported by {report.reportCount} students
+              </span>
+            </div>
+          )}
+
+          {/* Merged Master Ticket Strip */}
+          {report.mergedInto && (
+            <div className="px-6 py-3.5 border-b border-on-background/10 bg-primary/5 flex items-center gap-2.5 text-xs">
+              <Link2 className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-on-surface-variant">
+                Merged into master ticket{' '}
+                <button
+                  type="button"
+                  onClick={() => handleSelectTicket(report.mergedInto)}
+                  className="font-mono font-semibold text-primary underline hover:text-primary-container inline-flex items-center gap-0.5"
+                >
+                  <span>{report.mergedInto}</span>
+                  <ArrowRight className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </span>
+            </div>
+          )}
+
+          {/* Equipment Details & Photo Evidence Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-on-background/10">
+            <div className={report.photoUrl ? 'md:col-span-7 p-6' : 'md:col-span-12 p-6'}>
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
+                <div>
+                  <dt className="text-xs text-on-surface-muted mb-1">Equipment</dt>
+                  <dd className="text-sm font-headline font-semibold text-on-background">
+                    {report.deviceType}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-xs text-on-surface-muted mb-1">Asset tag</dt>
+                  <dd className="text-sm font-mono font-semibold tabular-nums text-on-background">
+                    {report.deviceNumberVisible && report.deviceNumber
+                      ? report.deviceNumber
+                      : 'Not visible'}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-xs text-on-surface-muted mb-1">Building</dt>
+                  <dd className="text-sm font-headline font-semibold text-on-background">
+                    {report.buildingName || 'Main Campus'}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="text-xs text-on-surface-muted mb-1">Room / lab</dt>
+                  <dd className="text-sm font-headline font-semibold text-on-background tabular-nums">
+                    {report.roomName || 'Lab Room'}
+                  </dd>
+                </div>
+
+                {report.labType && (
+                  <div className="col-span-2">
+                    <dt className="text-xs text-on-surface-muted mb-1">Lab specialization</dt>
+                    <dd className="text-sm font-headline font-semibold text-on-background">
+                      {report.labType}
+                    </dd>
                   </div>
-                </Card>
-              )}
+                )}
+              </dl>
             </div>
 
-            {/* Right Column: Photo Evidence (if uploaded) */}
             {report.photoUrl && (
-              <div className="md:col-span-5 space-y-6">
-                <Card padding="md" className="flex flex-col">
-                  <h3 className="text-base font-headline font-semibold text-on-background mb-3.5 flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                    Submitted photo evidence
-                  </h3>
-
-                  <button
-                    type="button"
-                    onClick={() => setPreviewPhoto(true)}
-                    className="relative rounded-xl overflow-hidden border border-on-background/10 group cursor-pointer aspect-video bg-surface-container text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                    aria-label="Enlarge submitted photo evidence"
-                  >
-                    <img
-                      src={getFullImageUrl(report.photoUrl)}
-                      alt="Submitted fault evidence"
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-on-background/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
-                      <span className="bg-on-background/80 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5">
-                        <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        Enlarge photo
-                      </span>
-                    </div>
-                  </button>
-                </Card>
+              <div className="md:col-span-5 p-6 flex flex-col justify-center">
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhoto(true)}
+                  className="relative rounded-xl overflow-hidden border border-on-background/10 group cursor-pointer aspect-video bg-surface-container text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  aria-label="Enlarge submitted photo evidence"
+                >
+                  <img
+                    src={getFullImageUrl(report.photoUrl)}
+                    alt="Submitted fault evidence"
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-on-background/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
+                    <span className="bg-on-background/80 px-2.5 py-1 rounded-md inline-flex items-center gap-1.5">
+                      <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      Enlarge
+                    </span>
+                  </div>
+                </button>
               </div>
             )}
           </div>
-        </div>
+
+          {/* Audit Timeline Strip (only when updates exist) */}
+          {report.statusHistory && report.statusHistory.length > 0 && (
+            <div className="px-6 py-5 border-t border-on-background/10 bg-surface-container-low/50">
+              <div className="text-xs font-headline font-semibold text-on-background mb-3">
+                Updates
+              </div>
+              <div className="space-y-2.5">
+                {report.statusHistory.map((hist) => (
+                  <div key={hist.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                    <span className="font-medium text-on-background capitalize">
+                      {hist.status.replace('_', ' ')}
+                    </span>
+                    <span className="text-on-surface-muted tabular-nums">
+                      {formatDate(hist.changedAt)} · {hist.changedBy || 'Facilities staff'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
       )}
 
       {/* Photo Enlarge Modal */}

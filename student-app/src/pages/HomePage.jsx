@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Camera,
@@ -511,12 +510,6 @@ export default function HomePage() {
               <Button to="/track" variant="primary" size="md" icon={<ArrowRight className="w-4 h-4" strokeWidth={1.75} />}>
                 Track a ticket status
               </Button>
-              <Link
-                to="/report"
-                className="text-sm font-headline font-medium text-primary hover:underline underline-offset-4 py-2"
-              >
-                Submit a new fault
-              </Link>
             </div>
           </div>
         </div>
