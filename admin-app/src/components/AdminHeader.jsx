@@ -21,11 +21,11 @@ export default function AdminHeader({ title, onMenuToggle }) {
         </h1>
       </div>
 
-      <div className="flex items-center gap-2.5 text-xs text-on-surface-variant">
-        <span className="hidden sm:inline font-mono text-on-surface-muted">
+      <div className="flex items-center gap-3">
+        <span className="hidden sm:inline text-[15px] font-mono font-semibold text-on-background">
           @{user?.username || 'admin'}
         </span>
-        <div className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline font-semibold text-xs">
+        <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center font-headline font-semibold text-sm">
           {user?.username?.charAt(0).toUpperCase() || 'A'}
         </div>
       </div>
