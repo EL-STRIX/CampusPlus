@@ -14,10 +14,13 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
   const location = useLocation();
   const { logout, user } = useAuth();
 
-  const navItems = [
+  const primaryNav = [
     { name: 'Dashboard', path: '/', icon: LayoutGrid },
     { name: 'All reports', path: '/reports', icon: ClipboardList },
     { name: 'Needs review', path: '/needs-review', icon: AlertTriangle },
+  ];
+
+  const accountNav = [
     { name: 'Admin profile', path: '/profile', icon: User },
   ];
 
@@ -28,6 +31,37 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
 
   const handleNavClick = () => {
     if (mobileOpen) setMobileOpen(false);
+  };
+
+  const renderNavLink = (item) => {
+    const active = isActive(item.path);
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.path}
+        to={item.path}
+        onClick={handleNavClick}
+        aria-current={active ? 'page' : undefined}
+        className={`relative flex items-center gap-2.5 px-2.5 h-9 rounded-lg font-headline text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+          active
+            ? 'bg-primary/[0.08] text-primary ring-1 ring-inset ring-primary/15'
+            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-background'
+        }`}
+      >
+        {active && (
+          <span
+            className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-primary"
+            aria-hidden="true"
+          />
+        )}
+        <Icon
+          className={`w-4 h-4 shrink-0 ${active ? 'text-primary' : 'text-on-surface-muted'}`}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <span className="truncate">{item.name}</span>
+      </Link>
+    );
   };
 
   return (
@@ -42,18 +76,18 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-surface-container-lowest border-r border-on-background/10 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-60 bg-surface-container-lowest border-r border-on-background/10 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0 shadow-modal' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-5 border-b border-on-background/10">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-on-background/10 shrink-0">
           <Link
             to="/"
             onClick={handleNavClick}
-            className="flex items-center gap-2.5 font-headline text-lg font-semibold text-on-background tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
+            className="flex items-center gap-2.5 font-headline text-base font-semibold text-on-background tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5" fill="#004349" />
               <path
                 d="M12 7v10M7 12h10"
@@ -63,6 +97,9 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
               />
             </svg>
             <span>CampusPlus</span>
+            <span className="text-[11px] font-mono font-normal text-on-surface-muted">
+              Admin
+            </span>
           </Link>
           <button
             type="button"
@@ -70,66 +107,47 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
             aria-label="Close navigation"
             className="lg:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors"
           >
-            <X className="w-4 h-4" strokeWidth={1.75} />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Navigation Cluster */}
-        <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-1" aria-label="Admin navigation">
-          <div className="px-3 pb-2 text-xs font-headline font-medium text-on-surface-muted">
-            Console
+        <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
+          <div>
+            <div className="px-2.5 pb-2 text-xs font-headline font-medium text-on-surface-muted">
+              Operations
+            </div>
+            <div className="space-y-1">
+              {primaryNav.map(renderNavLink)}
+            </div>
           </div>
-          {navItems.map((item) => {
-            const active = isActive(item.path);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={handleNavClick}
-                className={`flex items-center gap-3 px-3 min-h-[38px] rounded-lg font-headline text-sm font-medium transition-colors duration-150 ${
-                  active
-                    ? 'bg-primary text-on-primary shadow-subtle'
-                    : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-background'
-                }`}
-              >
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${active ? 'text-white/90' : 'text-on-surface-muted'}`}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <span>{item.name}</span>
-              </Link>
-            );
-          })}
+
+          <div className="mt-6">
+            <div className="px-2.5 pb-2 text-xs font-headline font-medium text-on-surface-muted">
+              Account
+            </div>
+            <div className="space-y-1">
+              {accountNav.map(renderNavLink)}
+            </div>
+          </div>
         </nav>
 
-        {/* User Info & Logout Footer */}
-        <div className="p-4 border-t border-on-background/10 bg-surface-container-low/40">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-headline font-semibold text-xs shrink-0">
-                {user?.username?.charAt(0).toUpperCase() || 'A'}
-              </div>
-              <div className="min-w-0">
-                <span className="font-headline font-semibold text-xs text-on-background block truncate">
-                  {user?.username || 'Administrator'}
-                </span>
-                <span className="text-[11px] text-on-surface-muted block truncate">
-                  Facilities desk
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={logout}
-              title="Sign out"
-              aria-label="Sign out"
-              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-on-surface-muted hover:text-error hover:bg-red-50 transition-colors"
-            >
-              <LogOut className="w-4 h-4" strokeWidth={1.75} />
-            </button>
+        {/* Session & Sign-Out Footer */}
+        <div className="p-3 border-t border-on-background/10 shrink-0 space-y-1">
+          <div className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs text-on-surface-muted">
+            <span>Signed in</span>
+            <span className="font-mono text-on-surface-variant truncate">
+              @{user?.username || 'admin'}
+            </span>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg font-headline text-[13px] font-medium text-on-surface-variant hover:text-error hover:bg-red-50/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/30"
+          >
+            <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>Sign out</span>
+          </button>
         </div>
       </aside>
     </>
