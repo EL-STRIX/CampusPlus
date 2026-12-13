@@ -17,10 +17,10 @@ export default function Footer() {
   return (
     <footer className="bg-surface-container-lowest border-t border-on-background/10 mt-auto">
       <div className="max-w-container-max mx-auto px-gutter">
-        {/* Main Footer Directory */}
-        <div className="py-10 sm:py-12 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10">
+        {/* Compact Footer Row */}
+        <div className="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Brand Summary */}
-          <div className="md:col-span-6 flex flex-col items-start gap-3">
+          <div className="md:col-span-6 flex flex-col items-start gap-1.5">
             <Link
               to="/"
               className="inline-flex items-center gap-2 font-headline text-base font-semibold text-on-background tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
@@ -36,23 +36,23 @@ export default function Footer() {
               </svg>
               <span>CampusPlus</span>
             </Link>
-            <p className="text-sm text-on-surface-variant max-w-sm leading-relaxed">
-              Zero-login campus laboratory and classroom hardware fault reporting for students and facilities staff.
+            <p className="text-[13px] text-on-surface-variant max-w-sm leading-snug">
+              Zero-login campus laboratory and classroom hardware fault reporting.
             </p>
           </div>
 
           {/* Link Columns */}
-          <div className="md:col-span-6 grid grid-cols-2 gap-8 sm:max-w-sm md:ml-auto md:w-full">
+          <div className="md:col-span-6 grid grid-cols-2 gap-6 sm:max-w-sm md:ml-auto md:w-full">
             <nav aria-label="Portal navigation">
-              <h3 className="text-[13px] font-headline font-medium text-on-surface-muted mb-3">
+              <h3 className="text-[13px] font-headline font-medium text-on-surface-muted mb-1.5">
                 Portal
               </h3>
-              <ul className="flex flex-col gap-1.5 text-sm font-sans">
+              <ul className="flex flex-col gap-0.5 text-[13px] font-sans">
                 {PORTAL_LINKS.map((item) => (
                   <li key={item.to}>
                     <Link
                       to={item.to}
-                      className="inline-flex items-center min-h-[32px] text-on-surface-variant hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
+                      className="inline-block py-0.5 text-on-surface-variant hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
                     >
                       {item.label}
                     </Link>
@@ -62,15 +62,15 @@ export default function Footer() {
             </nav>
 
             <nav aria-label="Legal navigation">
-              <h3 className="text-[13px] font-headline font-medium text-on-surface-muted mb-3">
+              <h3 className="text-[13px] font-headline font-medium text-on-surface-muted mb-1.5">
                 Legal
               </h3>
-              <ul className="flex flex-col gap-1.5 text-sm font-sans">
+              <ul className="flex flex-col gap-0.5 text-[13px] font-sans">
                 {GOVERNANCE_LINKS.map((item) => (
                   <li key={item.to}>
                     <Link
                       to={item.to}
-                      className="inline-flex items-center min-h-[32px] text-on-surface-variant hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
+                      className="inline-block py-0.5 text-on-surface-variant hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded"
                     >
                       {item.label}
                     </Link>
@@ -82,7 +82,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom Hairline Legal Bar */}
-        <div className="py-5 border-t border-on-background/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[13px] text-on-surface-muted">
+        <div className="py-3 border-t border-on-background/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[13px] text-on-surface-muted">
           <span className="tabular-nums">&copy; {currentYear} CampusPlus</span>
           <span>Institutional equipment maintenance portal</span>
         </div>
