@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   CheckCircle2,
   Copy,
@@ -9,6 +9,7 @@ import {
   Layers,
   AlertCircle,
   Wrench,
+  X,
 } from 'lucide-react';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -73,10 +74,21 @@ export default function ConfirmationPage() {
         <Card padding="none" className="overflow-hidden">
           {/* Top Confirmation Header */}
           <div className="p-6 sm:p-8 border-b border-on-background/10">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-status-resolved text-xs font-medium mb-4">
-              <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-              <span>{isNewReport === false ? 'Linked to active ticket' : 'Submitted'}</span>
-            </span>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-status-resolved text-xs font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                <span>{isNewReport === false ? 'Linked to active ticket' : 'Submitted'}</span>
+              </span>
+
+              <Link
+                to="/"
+                aria-label="Close confirmation"
+                title="Close"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-on-surface-muted hover:text-on-background hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              >
+                <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </div>
 
             <h1 className="text-2xl sm:text-3xl font-headline font-semibold text-on-background tracking-tight mb-2">
               {isNewReport === false ? 'Report linked to active ticket' : 'Fault report submitted'}
