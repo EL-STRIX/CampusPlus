@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Check, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Check, ShieldCheck } from 'lucide-react';
 import { getDepartments, submitFaultReport } from '../api/reports';
+import { FALLBACK_DEPARTMENTS } from '../constants/referenceCatalog';
 import Button from '../components/Button';
 import { Input, Select, Textarea } from '../components/FormField';
 import CameraCapture from '../components/CameraCapture';
@@ -331,74 +332,37 @@ function getDevicesForDepartmentAndStream(deptName, streamName) {
     }
   }
 
-  // Check department category defaults
+  // Check department category defaults (word-boundary safe so substrings like "engineering" never collide)
   if (
-    deptStr.includes('computer') ||
-    deptStr.includes('cse') ||
-    deptStr.includes('it') ||
-    deptStr.includes('bca') ||
-    deptStr.includes('mca') ||
-    deptStr.includes('information tech')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.cse);
-  } else if (
-    deptStr.includes('communication') ||
-    deptStr.includes('ece') ||
-    deptStr.includes('telecom')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.ece);
-  } else if (
-    deptStr.includes('electrical') ||
-    deptStr.includes('eee') ||
-    deptStr.includes('ee')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.eee);
-  } else if (
-    deptStr.includes('instrumentation') ||
-    deptStr.includes('eie') ||
-    deptStr.includes('ice')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.ece);
-  } else if (
-    deptStr.includes('mechanical') ||
-    deptStr.includes('me') ||
-    deptStr.includes('automobile') ||
-    deptStr.includes('production')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.me);
-  } else if (
-    deptStr.includes('civil') ||
-    deptStr.includes('ce') ||
-    deptStr.includes('structural')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.ce);
-  } else if (deptStr.includes('pharmacy') || deptStr.includes('pharm')) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.pharmacy);
-  } else if (
-    deptStr.includes('biotech') ||
-    deptStr.includes('genetic') ||
-    deptStr.includes('biology')
-  ) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.biotech);
-  } else if (deptStr.includes('chemical')) {
-    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.chemical);
-  } else if (
-    deptStr.includes('biomedical') ||
-    deptStr.includes('medical electronics')
+    /biomedical|medical electronics/i.test(deptStr)
   ) {
     matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.biomedical);
-  } else if (deptStr.includes('aero')) {
+  } else if (/biotech|genetic|biology/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.biotech);
+  } else if (/chemical/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.chemical);
+  } else if (/pharmacy|\bpharm\b/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.pharmacy);
+  } else if (/aerospace|aeronautical/i.test(deptStr)) {
     matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.aerospace);
-  } else if (
-    deptStr.includes('physics') ||
-    deptStr.includes('science') ||
-    deptStr.includes('optics')
-  ) {
+  } else if (/physics|basic sciences|optics/i.test(deptStr)) {
     matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.physics);
+  } else if (/multimedia|animation|media sciences/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.cse);
+  } else if (/robotics|automation/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.me);
+  } else if (/civil|\bce\b|structural/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.ce);
+  } else if (/mechanical|\bme\b|automobile|production/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.me);
+  } else if (/instrumentation|\beie\b|\bice\b/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.ece);
+  } else if (/communication|\bece\b|telecom/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.ece);
+  } else if (/electrical|\beee\b|\bee\b/i.test(deptStr)) {
+    matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.eee);
   } else if (
-    deptStr.includes('multimedia') ||
-    deptStr.includes('animation') ||
-    deptStr.includes('media')
+    /computer|information tech|\bcse\b|\bit\b|\bbca\b|\bmca\b/i.test(deptStr)
   ) {
     matchedDevices.push(...DEPARTMENT_DEFAULTS_MAP.cse);
   }
@@ -444,10 +408,8 @@ const YEAR_SEMESTER_OPTIONS = [
 export default function ReportIssuePage() {
   const navigate = useNavigate();
 
-  // Reference Data State
-  const [departments, setDepartments] = useState([]);
-  const [loadingRefData, setLoadingRefData] = useState(true);
-  const [refDataError, setRefDataError] = useState(null);
+  // Reference Data State (seeded with fallback catalog so dropdowns always populate)
+  const [departments, setDepartments] = useState(FALLBACK_DEPARTMENTS);
 
   // Form Fields
   const [studentCode, setStudentCode] = useState('');
@@ -473,33 +435,30 @@ export default function ReportIssuePage() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
 
-  // Fetch departments on mount / manual retry
-  const loadReferenceData = useCallback(async () => {
-    try {
-      setLoadingRefData(true);
-      setRefDataError(null);
-      const deptsData = await getDepartments();
-      setDepartments(deptsData || []);
-    } catch (err) {
-      setRefDataError(
-        err?.code === 'NETWORK_ERROR'
-          ? 'Unable to reach the backend server.'
-          : 'Backend API returned an error while reading department records.'
-      );
-    } finally {
-      setLoadingRefData(false);
-    }
-  }, []);
-
+  // Sync departments from backend API when available; keep fallback catalog if offline/unavailable
   useEffect(() => {
-    loadReferenceData();
-  }, [loadReferenceData]);
+    let active = true;
+    async function syncDepartments() {
+      try {
+        const deptsData = await getDepartments();
+        if (active && Array.isArray(deptsData) && deptsData.length > 0) {
+          setDepartments(deptsData);
+        }
+      } catch {
+        // Fallback catalog already populates Department and Stream dropdowns
+      }
+    }
+    syncDepartments();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Compute cascading streams based on selected department
   const currentDeptObj = departments.find((d) => d.name === selectedDept);
   const availableStreams = currentDeptObj
     ? [
-        ...currentDeptObj.streams.map((s) => ({ value: s.name, label: s.name })),
+        ...(currentDeptObj.streams || []).map((s) => ({ value: s.name, label: s.name })),
         { value: 'OTHER_STREAM', label: 'Other Specialization (Specify Manually)' },
       ]
     : [];
@@ -736,33 +695,6 @@ export default function ReportIssuePage() {
 
         {/* Right Column: Interactive Form */}
         <section className="md:col-span-8 bg-surface-container-lowest p-6 sm:p-8 rounded-2xl shadow-card border border-on-background/10">
-          {refDataError && (
-            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-300/80 text-amber-950 text-sm font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" strokeWidth={1.75} />
-                <div>
-                  <span className="font-headline font-semibold block mb-0.5">
-                    Department list unavailable
-                  </span>
-                  <span className="text-xs text-amber-900/90 leading-relaxed block">
-                    {refDataError} Check that the backend and PostgreSQL database are connected and retry, or select &ldquo;Other (Enter department manually)&rdquo; below.
-                  </span>
-                </div>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                loading={loadingRefData}
-                onClick={loadReferenceData}
-                icon={<RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />}
-                className="shrink-0 bg-white"
-              >
-                Retry
-              </Button>
-            </div>
-          )}
-
           {submitError && (
             <div className="mb-6 p-4 rounded-xl bg-error-container/40 border border-error/30 text-error text-sm font-sans flex items-start gap-3 animate-fadeIn">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} />
@@ -813,7 +745,7 @@ export default function ReportIssuePage() {
                     label="Department"
                     id="department"
                     name="department"
-                    placeholder={loadingRefData ? 'Loading departments' : 'Select department'}
+                    placeholder="Select department"
                     options={[
                       ...departments.map((d) => ({ value: d.name, label: d.name })),
                       { value: 'OTHER', label: 'Other (Enter department manually)' },
@@ -831,7 +763,6 @@ export default function ReportIssuePage() {
                       }
                     }}
                     error={errors.department}
-                    disabled={loadingRefData}
                     required
                   />
                 </div>

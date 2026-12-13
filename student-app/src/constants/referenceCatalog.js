@@ -1,0 +1,217 @@
+// Fallback institutional departments and streams aligned with backend/src/db/seeds/reference.seed.js.
+// Used seamlessly when /api/v1/departments is unreachable or returns no rows.
+const RAW_DEPARTMENTS = [
+  {
+    name: 'Computer Science & Engineering (CSE)',
+    streams: [
+      'CSE (Core)',
+      'Artificial Intelligence & Machine Learning (AI & ML)',
+      'Data Science & Big Data Analytics',
+      'Cyber Security & Digital Forensics',
+      'Cloud Computing & DevOps',
+      'Internet of Things (IoT) & Smart Cities',
+      'Software Engineering & Architecture',
+      'Computer Vision & Augmented/Virtual Reality (AR/VR)',
+      'Blockchain & Distributed Ledger Technology',
+      'Full Stack Development & Web Technologies',
+      'Quantum Computing',
+    ],
+  },
+  {
+    name: 'Computer Applications (BCA / MCA / B.Sc IT)',
+    streams: [
+      'BCA (Core)',
+      'BCA (Cloud Technology & Information Security)',
+      'BCA (Artificial Intelligence & Machine Learning)',
+      'BCA (Data Science & Analytics)',
+      'BCA (Mobile Application & Web Development)',
+      'BCA (Banking & Financial Software Technologies)',
+      'MCA (Core / Advanced Software Systems)',
+      'MCA (Cloud Computing & DevOps)',
+      'MCA (Cyber Security)',
+      'MCA (AI & Data Science)',
+      'B.Sc (Information Technology / Computer Science)',
+      'M.Sc (Computer Science / IT)',
+    ],
+  },
+  {
+    name: 'Information Technology (IT)',
+    streams: [
+      'IT (Core)',
+      'Network Engineering & Infrastructure Management',
+      'Information Security & Cyber Defense',
+      'Cloud Computing & Enterprise Systems',
+      'Enterprise Application Development',
+      'Distributed Systems & High Performance Computing',
+    ],
+  },
+  {
+    name: 'Electronics & Communication Engineering (ECE)',
+    streams: [
+      'ECE (Core)',
+      'VLSI Design & Microelectronics',
+      'Embedded Systems & IoT Engineering',
+      'Telecommunication & Wireless Networks (5G/6G)',
+      'Signal Processing & Machine Learning',
+      'Microwave, RF & Antenna Engineering',
+      'Robotics & Automation Systems',
+      'Optical & Satellite Communication',
+    ],
+  },
+  {
+    name: 'Electrical & Electronics Engineering (EEE)',
+    streams: [
+      'EEE (Core)',
+      'Electric Vehicle (EV) Technology & Battery Management',
+      'Power Electronics, Drives & Industrial Automation',
+      'Power Systems Engineering & High Voltage',
+      'Renewable Energy & Solar Power Systems',
+      'Smart Grid & Energy Storage Technologies',
+      'Industrial Automation & PLC/SCADA',
+    ],
+  },
+  {
+    name: 'Electrical Engineering (EE)',
+    streams: [
+      'Electrical Engineering (Core)',
+      'Control Systems & Industrial Automation',
+      'Power System Operation, Protection & Control',
+      'Energy Efficient Drives & Traction Systems',
+      'High Voltage Engineering & Testing',
+      'Electrical Machine Design & Diagnostics',
+    ],
+  },
+  {
+    name: 'Electronics & Instrumentation Engineering (EIE / ICE)',
+    streams: [
+      'Electronics & Instrumentation (Core)',
+      'Instrumentation & Process Control',
+      'Industrial Automation & DCS/SCADA',
+      'Biomedical Instrumentation & Clinical Devices',
+      'Sensor Technology & Industrial IoT',
+      'Analytical Instrumentation & Precision Metrology',
+    ],
+  },
+  {
+    name: 'Mechanical Engineering (ME)',
+    streams: [
+      'Mechanical Engineering (Core)',
+      'Mechatronics Engineering',
+      'Robotics & Industrial Automation',
+      'CAD / CAM & Computer Integrated Manufacturing',
+      'Automobile & IC Engines Engineering',
+      'Thermal Engineering & HVAC Systems',
+      'Design Engineering & Finite Element Analysis (FEA)',
+      'Industrial & Production Engineering',
+    ],
+  },
+  {
+    name: 'Robotics & Automation Engineering',
+    streams: [
+      'Robotics & Automation (Core)',
+      'Industrial Robotics & Machine Vision',
+      'Autonomous Systems, Mobile Robots & AGVs',
+      'Drone, UAV & Unmanned Systems',
+      'Human-Robot Interaction & AI in Robotics',
+      'Cyber-Physical Systems & Industry 4.0',
+    ],
+  },
+  {
+    name: 'Civil Engineering (CE)',
+    streams: [
+      'Civil Engineering (Core)',
+      'Structural Engineering & Mechanics',
+      'Geotechnical & Foundation Engineering Lab',
+      'Surveying, Photogrammetry & Remote Sensing (GIS)',
+      'Environmental Engineering & Water Quality Lab',
+      'Transportation & Highway Engineering',
+      'Construction Technology & Building Information Modeling (BIM)',
+    ],
+  },
+  {
+    name: 'Aerospace & Aeronautical Engineering',
+    streams: [
+      'Aerospace Engineering (Core)',
+      'Aeronautical Engineering (Core)',
+      'Avionics, Flight Control & Radar Systems',
+      'Aerodynamics & Wind Tunnel Testing',
+      'Aircraft Propulsion & Gas Turbines Lab',
+      'Spacecraft Technology & Satellite Systems',
+    ],
+  },
+  {
+    name: 'Biomedical & Medical Electronics Engineering',
+    streams: [
+      'Biomedical Engineering (Core)',
+      'Medical Electronics & Signal Acquisition',
+      'Diagnostic Imaging Systems (MRI, CT, Ultrasound)',
+      'Biomechanics, Prosthetics & Rehabilitation',
+      'Biosensors & Bio-MEMS',
+      'Clinical Engineering & Hospital Equipment Management',
+    ],
+  },
+  {
+    name: 'Biotechnology & Biochemical Engineering',
+    streams: [
+      'Biotechnology (Core)',
+      'Bioinformatics & Computational Biology',
+      'Genetic Engineering & Recombinant DNA Tech',
+      'Bioprocess & Fermentation Engineering',
+      'Biomedical & Pharmaceutical Biotechnology',
+      'Food Biotechnology & Quality Assurance Lab',
+    ],
+  },
+  {
+    name: 'Chemical Engineering',
+    streams: [
+      'Chemical Engineering (Core)',
+      'Process Modeling, Simulation & Optimization',
+      'Petroleum Refining & Petrochemical Tech',
+      'Polymer Science & Chemical Synthesis Lab',
+      'Environmental Chemical Engineering & Pollution Control',
+      'Energy & Electrochemical Systems (Fuel Cells & Batteries)',
+    ],
+  },
+  {
+    name: 'Multimedia, Animation & Media Sciences',
+    streams: [
+      'Animation & Visual Effects (VFX Lab)',
+      'Multimedia & Graphic Design Studio Lab',
+      'Game Design & Interactive Media Development',
+      '3D Modeling, Texturing & Digital Rendering',
+      'Audio Engineering, Sound Recording & Post-Production Lab',
+      'Digital Film Making & Broadcast Studio',
+    ],
+  },
+  {
+    name: 'Pharmacy & Pharmaceutical Sciences',
+    streams: [
+      'Bachelor of Pharmacy (B.Pharm - Core)',
+      'B.Pharm (Ayurveda / Herbal Drug Technology)',
+      'M.Pharm (Pharmaceutics & Formulation)',
+      'M.Pharm (Pharmacology & Toxicology)',
+      'M.Pharm (Pharmaceutical Chemistry & Analysis)',
+      'M.Pharm (Pharmacognosy & Phytochemistry)',
+      'Doctor of Pharmacy (Pharm.D)',
+    ],
+  },
+  {
+    name: 'Physics & Basic Sciences (Applied Laboratory)',
+    streams: [
+      'Applied Physics & Optics/Laser Lab',
+      'Semiconductor Physics & Nanotechnology Lab',
+      'Applied Chemistry & Instrumental Chemical Analysis',
+      'Materials Science & Crystallography Lab',
+      'Environmental Sciences & Analytical Testing',
+    ],
+  },
+];
+
+export const FALLBACK_DEPARTMENTS = RAW_DEPARTMENTS.map((dept, deptIdx) => ({
+  id: `fallback-dept-${deptIdx + 1}`,
+  name: dept.name,
+  streams: dept.streams.map((streamName, streamIdx) => ({
+    id: `fallback-dept-${deptIdx + 1}-stream-${streamIdx + 1}`,
+    name: streamName,
+  })),
+}));
