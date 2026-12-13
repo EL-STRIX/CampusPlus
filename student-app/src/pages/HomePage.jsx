@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Camera,
+  CheckCircle2,
+  Clock,
   Layers,
   MapPin,
   Monitor,
   Plus,
   Search,
+  User,
   Wrench,
   Zap,
 } from 'lucide-react';
@@ -256,6 +259,167 @@ function HeroRoutingDiagram() {
   );
 }
 
+function RepairLifecycleDiagram() {
+  return (
+    <div className="bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-card p-6 sm:p-7">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-on-background/10">
+        <span className="text-xs font-headline font-semibold text-on-background">
+          Maintenance lifecycle
+        </span>
+        <span className="font-mono text-xs text-on-surface-muted tabular-nums">
+          Shared room triage
+        </span>
+      </div>
+
+      {/* Fan-in: Multiple reports -> Unified ticket -> 3-stage resolution */}
+      <div className="py-5">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-3 flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-surface-container-lowest border border-on-background/10 flex items-center justify-center text-on-background shrink-0">
+              <User className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-headline font-semibold text-on-background truncate leading-tight">
+                Student report #1
+              </div>
+              <div className="text-[11px] text-on-surface-muted truncate mt-0.5 leading-tight">
+                Photo + asset tag
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-3 flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-md bg-surface-container-lowest border border-on-background/10 flex items-center justify-center text-on-background shrink-0">
+              <User className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-headline font-semibold text-on-background truncate leading-tight">
+                Student report #2
+              </div>
+              <div className="text-[11px] text-on-surface-muted truncate mt-0.5 leading-tight">
+                Same unit matched
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Converging Elbow Connectors */}
+        <svg viewBox="0 0 240 28" className="w-full h-7 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M 60 0 V 10 Q 60 14 66 14 H 114 Q 120 14 120 18 V 28"
+            fill="none"
+            stroke="rgba(20,25,26,0.14)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 60 0 V 10 Q 60 14 66 14 H 114 Q 120 14 120 18 V 28"
+            fill="none"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace"
+          />
+
+          <path
+            d="M 180 0 V 10 Q 180 14 174 14 H 126 Q 120 14 120 18 V 28"
+            fill="none"
+            stroke="rgba(20,25,26,0.14)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 180 0 V 10 Q 180 14 174 14 H 126 Q 120 14 120 18 V 28"
+            fill="none"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace diagram-trace-delay-1"
+          />
+        </svg>
+
+        {/* Merged Master Work Order */}
+        <div className="rounded-xl bg-primary text-on-primary px-4 py-3 flex items-center justify-between gap-3 shadow-subtle">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-md bg-white/10 flex items-center justify-center shrink-0">
+              <Layers className="w-3.5 h-3.5 text-white" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <span className="text-xs font-headline font-semibold truncate">
+              Unified work order
+            </span>
+          </div>
+          <span className="font-mono text-[11px] text-white/80 tabular-nums shrink-0">
+            Priority ×2
+          </span>
+        </div>
+
+        {/* Vertical Stem */}
+        <svg viewBox="0 0 24 20" className="w-6 h-5 mx-auto overflow-visible" aria-hidden="true">
+          <line x1="12" y1="0" x2="12" y2="20" stroke="rgba(20,25,26,0.14)" strokeWidth="1.5" />
+          <line
+            x1="12"
+            y1="0"
+            x2="12"
+            y2="20"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace diagram-trace-delay-2"
+          />
+        </svg>
+
+        {/* 3-Stage Status Timeline */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-2.5 text-left">
+            <Clock className="w-3.5 h-3.5 text-primary mb-1.5" strokeWidth={1.75} aria-hidden="true" />
+            <div className="text-xs font-headline font-semibold text-on-background leading-tight">
+              Logged
+            </div>
+            <div className="text-[11px] text-on-surface-muted mt-0.5 leading-tight">
+              Ticket ID
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-2.5 text-left">
+            <Wrench className="w-3.5 h-3.5 text-amber-600 mb-1.5" strokeWidth={1.75} aria-hidden="true" />
+            <div className="text-xs font-headline font-semibold text-on-background leading-tight">
+              Assigned
+            </div>
+            <div className="text-[11px] text-on-surface-muted mt-0.5 leading-tight">
+              Tech active
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-2.5 text-left">
+            <CheckCircle2 className="w-3.5 h-3.5 text-status-resolved mb-1.5" strokeWidth={1.75} aria-hidden="true" />
+            <div className="text-xs font-headline font-semibold text-on-background leading-tight">
+              Resolved
+            </div>
+            <div className="text-[11px] text-on-surface-muted mt-0.5 leading-tight">
+              Audit saved
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Meta */}
+      <div className="pt-4 border-t border-on-background/10 grid grid-cols-3 gap-3 text-left">
+        <div>
+          <div className="text-[11px] text-on-surface-muted">Merging</div>
+          <div className="text-xs font-headline font-semibold text-on-background mt-0.5">Automatic</div>
+        </div>
+        <div>
+          <div className="text-[11px] text-on-surface-muted">Audit trail</div>
+          <div className="text-xs font-headline font-semibold text-on-background mt-0.5">Timestamped</div>
+        </div>
+        <div>
+          <div className="text-[11px] text-on-surface-muted">Access</div>
+          <div className="text-xs font-headline font-semibold text-primary mt-0.5">Public lookup</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
     <div className="flex flex-col flex-grow">
@@ -330,12 +494,8 @@ export default function HomePage() {
       {/* Institutional Lab Context */}
       <section className="py-12 md:py-16 px-gutter bg-surface-container-low border-t border-on-background/10">
         <div className="max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="md:col-span-6 rounded-2xl overflow-hidden border border-on-background/10 bg-surface-container h-[280px] sm:h-[340px] group">
-            <img
-              src="https://www.brainwareuniversity.ac.in/assets/img/bwu-students-robotics-engineering.webp"
-              alt="Students working with laboratory equipment in campus engineering lab"
-              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-            />
+          <div className="md:col-span-6">
+            <RepairLifecycleDiagram />
           </div>
           <div className="md:col-span-6 flex flex-col items-start gap-4">
             <span className="text-xs font-headline font-medium text-primary">
