@@ -3,6 +3,7 @@ import { AlertCircle, ChevronDown } from 'lucide-react';
 
 export function Input({
   label,
+  labelMeta = null,
   id,
   name,
   type = 'text',
@@ -19,11 +20,14 @@ export function Input({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={id || name} className="text-sm font-headline font-medium text-on-surface flex items-center justify-between">
+        <label htmlFor={id || name} className="text-sm font-headline font-medium text-on-surface flex items-center justify-between gap-2">
           <span>
             {label}
             {required && <span className="text-error ml-1">*</span>}
           </span>
+          {labelMeta && (
+            <span className="text-xs font-sans font-normal text-on-surface-muted">{labelMeta}</span>
+          )}
         </label>
       )}
       <input
@@ -35,11 +39,11 @@ export function Input({
         placeholder={placeholder}
         disabled={disabled}
         required={required}
-        className={`w-full px-3.5 min-h-[44px] rounded-lg border text-sm font-sans bg-surface-container-lowest transition-[border-color,box-shadow] duration-150 placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+        className={`w-full px-3.5 min-h-[44px] rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle transition-[border-color,box-shadow] duration-150 placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary/20 ${
           error
             ? 'border-error text-error focus:border-error focus:ring-error/20'
-            : 'border-on-background/15 focus:border-primary text-on-surface'
-        } disabled:bg-surface-container-low disabled:text-outline disabled:cursor-not-allowed`}
+            : 'border-on-background/15 hover:border-on-background/30 focus:border-primary text-on-surface'
+        } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:hover:border-on-background/15 disabled:cursor-not-allowed`}
         {...props}
       />
       {error ? (
@@ -56,11 +60,13 @@ export function Input({
 
 export function Select({
   label,
+  labelMeta = null,
   id,
   name,
   value,
   onChange,
   options = [],
+  groups = [],
   placeholder = 'Select an option',
   required = false,
   disabled = false,
@@ -69,15 +75,22 @@ export function Select({
   className = '',
   ...props
 }) {
+  const hasSelection = Boolean(value);
+
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={id || name} className="text-sm font-headline font-medium text-on-surface">
-          {label}
-          {required && <span className="text-error ml-1">*</span>}
+        <label htmlFor={id || name} className="text-sm font-headline font-medium text-on-surface flex items-center justify-between gap-2">
+          <span>
+            {label}
+            {required && <span className="text-error ml-1">*</span>}
+          </span>
+          {labelMeta && (
+            <span className="text-xs font-sans font-normal text-on-surface-muted">{labelMeta}</span>
+          )}
         </label>
       )}
-      <div className="relative">
+      <div className="relative group">
         <select
           id={id || name}
           name={name}
@@ -85,24 +98,38 @@ export function Select({
           onChange={onChange}
           disabled={disabled}
           required={required}
-          className={`w-full pl-3.5 pr-10 min-h-[44px] rounded-lg border text-sm font-sans bg-surface-container-lowest appearance-none transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+          className={`w-full pl-3.5 pr-11 min-h-[44px] rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle appearance-none cursor-pointer transition-[border-color,box-shadow,color] duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 ${
             error
               ? 'border-error text-error focus:border-error focus:ring-error/20'
-              : 'border-on-background/15 focus:border-primary text-on-surface'
-          } disabled:bg-surface-container-low disabled:text-outline disabled:cursor-not-allowed`}
+              : `border-on-background/15 hover:border-on-background/30 focus:border-primary ${
+                  hasSelection ? 'text-on-background font-medium' : 'text-on-surface-muted'
+                }`
+          } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:hover:border-on-background/15 disabled:cursor-not-allowed`}
           {...props}
         >
           <option value="" disabled>
             {placeholder}
           </option>
+          {groups.map((grp) => (
+            <optgroup key={grp.label} label={grp.label}>
+              {grp.options.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
         </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-on-surface-variant">
-          <ChevronDown className="w-4 h-4" strokeWidth={1.5} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-2 right-0 w-9 border-l border-on-background/10 flex items-center justify-center text-on-surface-muted group-hover:text-on-surface transition-colors"
+        >
+          <ChevronDown className="w-4 h-4" strokeWidth={1.75} />
         </div>
       </div>
       {error ? (
@@ -119,6 +146,7 @@ export function Select({
 
 export function Textarea({
   label,
+  labelMeta = null,
   id,
   name,
   value,
@@ -135,18 +163,23 @@ export function Textarea({
 }) {
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-2">
         {label && (
           <label htmlFor={id || name} className="text-sm font-headline font-medium text-on-surface">
             {label}
             {required && <span className="text-error ml-1">*</span>}
           </label>
         )}
-        {maxLength && (
-          <span className="text-xs font-mono tabular-nums text-outline">
-            {typeof value === 'string' ? value.length : 0}/{maxLength}
-          </span>
-        )}
+        <div className="flex items-center gap-2.5 ml-auto">
+          {labelMeta && (
+            <span className="text-xs font-sans text-on-surface-muted">{labelMeta}</span>
+          )}
+          {maxLength && (
+            <span className="text-xs font-mono tabular-nums text-outline">
+              {typeof value === 'string' ? value.length : 0}/{maxLength}
+            </span>
+          )}
+        </div>
       </div>
       <textarea
         id={id || name}
@@ -158,11 +191,11 @@ export function Textarea({
         maxLength={maxLength}
         disabled={disabled}
         required={required}
-        className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans bg-surface-container-lowest transition-[border-color,box-shadow] duration-150 placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y ${
+        className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle transition-[border-color,box-shadow] duration-150 placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y ${
           error
             ? 'border-error text-error focus:border-error focus:ring-error/20'
-            : 'border-on-background/15 focus:border-primary text-on-surface'
-        } disabled:bg-surface-container-low disabled:text-outline disabled:cursor-not-allowed`}
+            : 'border-on-background/15 hover:border-on-background/30 focus:border-primary text-on-surface'
+        } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:cursor-not-allowed`}
         {...props}
       />
       {error ? (
@@ -179,6 +212,7 @@ export function Textarea({
 
 Input.propTypes = {
   label: PropTypes.string,
+  labelMeta: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string,
   type: PropTypes.string,
@@ -194,6 +228,7 @@ Input.propTypes = {
 
 Select.propTypes = {
   label: PropTypes.string,
+  labelMeta: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string,
   value: PropTypes.string,
@@ -202,6 +237,17 @@ Select.propTypes = {
     PropTypes.shape({
       value: PropTypes.string.isRequired,
       label: PropTypes.string.isRequired,
+    })
+  ),
+  groups: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      options: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string.isRequired,
+          label: PropTypes.string.isRequired,
+        })
+      ).isRequired,
     })
   ),
   placeholder: PropTypes.string,
@@ -214,6 +260,7 @@ Select.propTypes = {
 
 Textarea.propTypes = {
   label: PropTypes.string,
+  labelMeta: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string,
   value: PropTypes.string,
