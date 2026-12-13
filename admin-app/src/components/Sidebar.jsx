@@ -137,10 +137,12 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
         </nav>
 
         {/* Session & Sign-Out Footer */}
-        <div className="p-3.5 border-t border-on-background/10 shrink-0 space-y-1.5">
-          <div className="px-3 py-1.5 flex items-center justify-between gap-2 text-[13px] text-on-surface-muted">
-            <span>Signed in</span>
-            <span className="font-mono font-medium text-on-background truncate">
+        <div className="p-3.5 border-t border-on-background/10 shrink-0 space-y-2">
+          <div className="px-3 py-2 flex items-center justify-between gap-2">
+            <span className="text-sm font-sans font-medium text-on-surface-variant">
+              Signed in
+            </span>
+            <span className="text-[15px] font-mono font-semibold text-on-background truncate">
               @{user?.username || 'admin'}
             </span>
           </div>
