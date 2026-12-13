@@ -20,6 +20,7 @@ export default {
         surface: '#f6f8f8',
         'on-surface': '#14191a',
         'on-surface-variant': '#475254',
+        'on-surface-muted': '#697476',
         'surface-container-lowest': '#ffffff',
         'surface-container-low': '#f0f3f3',
         'surface-container': '#e8eded',

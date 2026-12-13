@@ -22,26 +22,220 @@ import { trackReport } from '../api/reports';
 import Button from '../components/Button';
 import Card from '../components/Card';
 
-const STATUS_LEGEND = [
+const TRACKING_OUTCOMES = [
   {
-    step: '01',
-    dotClass: 'bg-on-surface-muted',
+    icon: Clock,
+    iconColor: 'text-on-surface-variant',
     title: 'Open',
-    description: 'Logged in queue and awaiting technician dispatch.',
+    meta: 'Queued for dispatch',
+    delayClass: 'diagram-trace-delay-1',
   },
   {
-    step: '02',
-    dotClass: 'bg-amber-600',
+    icon: Wrench,
+    iconColor: 'text-status-in-progress',
     title: 'In progress',
-    description: 'Technician assigned and actively inspecting hardware.',
+    meta: 'Technician servicing',
+    delayClass: 'diagram-trace-delay-2',
   },
   {
-    step: '03',
-    dotClass: 'bg-status-resolved',
+    icon: CheckCircle2,
+    iconColor: 'text-status-resolved',
     title: 'Resolved',
-    description: 'Equipment repaired, tested, and verified operational.',
+    meta: 'Verified operational',
+    delayClass: 'diagram-trace-delay-3',
   },
 ];
+
+function TrackingFlowDiagram() {
+  return (
+    <Card className="max-w-3xl mx-auto w-full overflow-hidden animate-fadeIn" padding="none">
+      {/* Header Strip */}
+      <div className="px-6 py-4 border-b border-on-background/10 flex items-center justify-between gap-2">
+        <span className="text-xs font-headline font-semibold text-on-background">
+          How ticket tracking works
+        </span>
+        <span className="font-mono text-xs text-on-surface-muted tabular-nums">
+          Live UUID lookup
+        </span>
+      </div>
+
+      {/* Desktop / Tablet Node & Elbow Flow Diagram */}
+      <div className="px-6 py-6 sm:px-7 hidden md:grid md:grid-cols-[136px_28px_124px_44px_1fr] items-center">
+        {/* Input Node */}
+        <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-3 text-left">
+          <div className="w-8 h-8 rounded-lg bg-surface-container-lowest border border-on-background/10 flex items-center justify-center text-on-background mb-2">
+            <Search className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <div className="text-xs font-headline font-semibold text-on-background leading-tight">
+            Ticket ID
+          </div>
+          <div className="text-[11px] text-on-surface-muted mt-0.5 leading-tight">
+            Issued on submit
+          </div>
+        </div>
+
+        {/* Connector 1 -> Core */}
+        <svg viewBox="0 0 32 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="12" x2="32" y2="12" stroke="rgba(20,25,26,0.14)" strokeWidth="1.5" />
+          <line
+            x1="0"
+            y1="12"
+            x2="32"
+            y2="12"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace"
+          />
+        </svg>
+
+        {/* Core Lookup Node */}
+        <div className="rounded-xl bg-primary text-on-primary p-3 text-center shadow-subtle">
+          <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center mx-auto mb-2">
+            <ClipboardList className="w-4 h-4 text-white" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <div className="text-xs font-headline font-semibold leading-tight">
+            CampusPlus
+          </div>
+          <div className="font-mono text-[11px] text-white/75 mt-0.5 leading-tight">
+            Live lookup
+          </div>
+        </div>
+
+        {/* Connector Core -> 3 Repair Stages */}
+        <svg viewBox="0 0 48 192" className="w-full h-[192px] overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M 0 96 H 18 Q 24 96 24 90 V 34 Q 24 28 30 28 H 48"
+            fill="none"
+            stroke="rgba(20,25,26,0.14)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 0 96 H 18 Q 24 96 24 90 V 34 Q 24 28 30 28 H 48"
+            fill="none"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace diagram-trace-delay-1"
+          />
+
+          <line x1="0" y1="96" x2="48" y2="96" stroke="rgba(20,25,26,0.14)" strokeWidth="1.5" />
+          <line
+            x1="0"
+            y1="96"
+            x2="48"
+            y2="96"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace diagram-trace-delay-2"
+          />
+
+          <path
+            d="M 0 96 H 18 Q 24 96 24 102 V 158 Q 24 164 30 164 H 48"
+            fill="none"
+            stroke="rgba(20,25,26,0.14)"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 0 96 H 18 Q 24 96 24 102 V 158 Q 24 164 30 164 H 48"
+            fill="none"
+            stroke="#004349"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="diagram-trace diagram-trace-delay-3"
+          />
+        </svg>
+
+        {/* 3 Status Stages */}
+        <div className="flex flex-col gap-3">
+          {TRACKING_OUTCOMES.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="h-[56px] rounded-xl border border-on-background/10 bg-surface-container-low px-3.5 flex items-center gap-3"
+              >
+                <div className={`w-7 h-7 rounded-md bg-surface-container-lowest border border-on-background/10 flex items-center justify-center shrink-0 ${item.iconColor}`}>
+                  <Icon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-headline font-semibold text-on-background truncate leading-tight">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] text-on-surface-muted truncate mt-0.5 leading-tight">
+                    {item.meta}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Compact Mobile Flow */}
+      <div className="p-5 flex flex-col gap-2.5 md:hidden">
+        <div className="rounded-xl border border-on-background/10 bg-surface-container-low p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-surface-container-lowest border border-on-background/10 flex items-center justify-center text-on-background shrink-0">
+            <Search className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <div>
+            <div className="text-xs font-headline font-semibold text-on-background">Ticket ID</div>
+            <div className="text-[11px] text-on-surface-muted">Issued on submission</div>
+          </div>
+        </div>
+
+        <div className="h-3 w-px bg-on-background/20 ml-7" aria-hidden="true" />
+
+        <div className="rounded-xl bg-primary text-on-primary p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+            <ClipboardList className="w-4 h-4 text-white" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+          <div>
+            <div className="text-xs font-headline font-semibold">CampusPlus lookup</div>
+            <div className="font-mono text-[11px] text-white/75">Live technician status</div>
+          </div>
+        </div>
+
+        <div className="h-3 w-px bg-on-background/20 ml-7" aria-hidden="true" />
+
+        <div className="grid grid-cols-1 gap-2">
+          {TRACKING_OUTCOMES.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="rounded-xl border border-on-background/10 bg-surface-container-low p-2.5 flex items-center gap-2.5"
+              >
+                <div className={`w-7 h-7 rounded-md bg-surface-container-lowest border border-on-background/10 flex items-center justify-center shrink-0 ${item.iconColor}`}>
+                  <Icon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-headline font-semibold text-on-background leading-tight">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] text-on-surface-muted leading-tight">{item.meta}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom Helper Strip */}
+      <div className="px-6 py-3.5 bg-surface-container-low/70 border-t border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-on-surface-variant">
+        <span>Your Ticket ID is shown on the confirmation page right after submitting.</span>
+        <Link
+          to="/report"
+          className="inline-flex items-center gap-1 font-medium text-primary hover:underline whitespace-nowrap"
+        >
+          <span>Report a fault</span>
+          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </Link>
+      </div>
+    </Card>
+  );
+}
 
 export default function TrackReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -304,49 +498,8 @@ export default function TrackReportPage() {
         </Card>
       )}
 
-      {/* Empty State: Status Stage Reference */}
-      {!report && !error && !loading && (
-        <Card className="max-w-3xl mx-auto w-full overflow-hidden animate-fadeIn" padding="none">
-          <div className="px-6 py-4 border-b border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="text-xs font-headline font-semibold text-on-background">
-              Repair status stages
-            </span>
-            <span className="text-xs font-mono text-on-surface-muted tabular-nums">
-              Format: UUID (from confirmation receipt)
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-on-background/10">
-            {STATUS_LEGEND.map((item) => (
-              <div key={item.step} className="p-5 sm:p-6 flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-sm font-headline font-semibold text-on-background">
-                    <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
-                    <span>{item.title}</span>
-                  </span>
-                  <span className="font-mono text-xs text-on-surface-muted tabular-nums">
-                    {item.step}
-                  </span>
-                </div>
-                <p className="text-xs sm:text-[13px] text-on-surface-variant leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="px-6 py-3.5 bg-surface-container-low/60 border-t border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-on-surface-variant">
-            <span>Ticket IDs are issued on the confirmation page immediately after submission.</span>
-            <Link
-              to="/report"
-              className="inline-flex items-center gap-1 font-medium text-primary hover:underline whitespace-nowrap"
-            >
-              <span>Report a fault</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          </div>
-        </Card>
-      )}
+      {/* Empty State: Hero-Style Tracking Diagram */}
+      {!report && !error && !loading && <TrackingFlowDiagram />}
 
       {/* Main Report Details Display */}
       {report && !loading && (
