@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   CheckCircle2,
   Copy,
   Check,
   Search,
   Plus,
-  Home,
   Layers,
   AlertCircle,
   Wrench,
@@ -131,7 +130,7 @@ export default function ConfirmationPage() {
           </div>
 
           {/* Compact Hero-Style Live Stage Strip */}
-          <div className="px-6 py-5 sm:px-8 border-b border-on-background/10">
+          <div className="px-6 py-5 sm:px-8">
             <div className="hidden sm:grid sm:grid-cols-[1fr_32px_1fr_32px_1fr] items-center">
               <div className="rounded-xl bg-primary text-on-primary px-3 py-2.5 flex items-center justify-between gap-2 shadow-subtle">
                 <span className="text-xs font-headline font-semibold">Logged</span>
@@ -178,36 +177,6 @@ export default function ConfirmationPage() {
                 Resolved
               </div>
             </div>
-          </div>
-
-          {/* Footer Action Row */}
-          <div className="px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                to={`/track?id=${encodeURIComponent(reportId)}`}
-                variant="primary"
-                size="md"
-                icon={<Search className="w-4 h-4" strokeWidth={1.75} />}
-              >
-                Track status
-              </Button>
-              <Button
-                to="/report"
-                variant="outline"
-                size="md"
-                icon={<Plus className="w-4 h-4" strokeWidth={1.75} />}
-              >
-                Report another issue
-              </Button>
-            </div>
-
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-on-surface-variant hover:text-on-background transition-colors whitespace-nowrap"
-            >
-              <Home className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Return home</span>
-            </Link>
           </div>
         </Card>
       </div>
