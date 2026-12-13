@@ -44,12 +44,12 @@ export default function Badge({ status, count = null, className = '' }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-headline font-medium border whitespace-nowrap ${config.styles} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[13px] font-headline font-medium border whitespace-nowrap ${config.styles} ${className}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${config.dotColor}`} />
       <span>{config.label}</span>
       {count !== null && count !== undefined && (
-        <span className="ml-0.5 px-1.5 rounded bg-on-background/10 text-[11px] font-mono font-medium tabular-nums">
+        <span className="ml-0.5 px-1.5 rounded bg-on-background/10 text-xs font-mono font-medium tabular-nums">
           {count}
         </span>
       )}

@@ -97,17 +97,17 @@ export default function DashboardPage() {
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-headline font-semibold text-on-background tracking-tight">
+          <h2 className="text-2xl sm:text-[28px] font-headline font-semibold text-on-background tracking-tight">
             Facilities overview
           </h2>
-          <p className="text-sm font-sans text-on-surface-variant mt-1">
+          <p className="text-[15px] font-sans text-on-surface-variant mt-1">
             Campus equipment ticket pipeline, dispatch queue, and manual verification workload
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-on-background/10 text-xs text-on-surface-variant w-fit">
+        <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-on-background/10 text-sm text-on-surface-variant w-fit">
           <span>Logged today</span>
-          <span className="font-mono font-semibold text-on-background tabular-nums">
+          <span className="font-mono text-base font-semibold text-on-background tabular-nums">
             {loading ? '—' : summary.totalToday}
           </span>
         </div>
@@ -129,15 +129,15 @@ export default function DashboardPage() {
             key={tile.label}
             type="button"
             onClick={() => navigate(tile.to)}
-            className={`group text-left p-5 transition-colors hover:bg-surface-container-low/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 ${
+            className={`group text-left p-6 transition-colors hover:bg-surface-container-low/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 ${
               idx % 2 === 1 ? 'border-l border-on-background/10' : ''
             } ${
               idx === 2 ? 'lg:border-l border-on-background/10' : ''
             } ${idx >= 2 ? 'border-t border-on-background/10 lg:border-t-0' : ''}`}
           >
             <div className="flex items-center justify-between gap-2 mb-3">
-              <span className="inline-flex items-center gap-2 text-xs font-headline font-medium text-on-surface-variant group-hover:text-on-background transition-colors">
-                <span className={`w-1.5 h-1.5 rounded-full ${tile.dotColor}`} aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 text-sm font-headline font-semibold text-on-surface group-hover:text-primary transition-colors">
+                <span className={`w-2 h-2 rounded-full ${tile.dotColor}`} aria-hidden="true" />
                 <span>{tile.label}</span>
               </span>
               <ChevronRight
@@ -147,11 +147,11 @@ export default function DashboardPage() {
               />
             </div>
 
-            <div className="text-3xl font-mono font-semibold text-on-background tabular-nums tracking-tight">
+            <div className="text-3xl sm:text-4xl font-mono font-semibold text-on-background tabular-nums tracking-tight">
               {loading ? '—' : tile.value}
             </div>
 
-            <span className="text-xs text-on-surface-muted mt-1.5 block">
+            <span className="text-[13px] text-on-surface-muted mt-1.5 block">
               {tile.hint}
             </span>
           </button>
@@ -161,22 +161,22 @@ export default function DashboardPage() {
       {/* Asymmetric Breakdown & Review Focus Strip */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left 8 cols: Pipeline Distribution Chart */}
-        <div className="lg:col-span-8 bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle p-5 flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
             <div>
-              <h3 className="font-headline font-semibold text-sm text-on-background">
+              <h3 className="font-headline font-semibold text-base text-on-background">
                 Ticket distribution
               </h3>
-              <p className="text-xs text-on-surface-muted mt-0.5">
+              <p className="text-[13px] text-on-surface-muted mt-0.5">
                 Share of campus faults across lifecycle stages
               </p>
             </div>
-            <span className="font-mono text-xs text-on-surface-muted tabular-nums">
+            <span className="font-mono text-sm text-on-surface-variant tabular-nums">
               {loading ? '—' : `${totalPipeline} total`}
             </span>
           </div>
 
-          <div className="h-3 w-full rounded-md overflow-hidden bg-surface-container flex gap-0.5">
+          <div className="h-3.5 w-full rounded-md overflow-hidden bg-surface-container flex gap-0.5">
             {!loading && totalPipeline > 0 ? (
               <>
                 {summary.open > 0 && (
@@ -213,12 +213,12 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 mt-4 border-t border-on-background/10">
             {statTiles.map((tile) => (
-              <div key={tile.label} className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-on-surface-variant truncate">
-                  <span className={`w-2 h-2 rounded-sm shrink-0 ${tile.dotColor}`} aria-hidden="true" />
+              <div key={tile.label} className="flex items-center justify-between gap-2 text-sm">
+                <span className="inline-flex items-center gap-2 text-on-surface-variant truncate">
+                  <span className={`w-2.5 h-2.5 rounded-sm shrink-0 ${tile.dotColor}`} aria-hidden="true" />
                   <span className="truncate">{tile.label}</span>
                 </span>
-                <span className="font-mono text-on-background tabular-nums shrink-0">
+                <span className="font-mono font-semibold text-on-background tabular-nums shrink-0">
                   {loading ? '—' : `${pct(tile.value)}%`}
                 </span>
               </div>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
         {/* Right 4 cols: Deduplication Review Focus Panel */}
         <Link
           to="/needs-review"
-          className={`lg:col-span-4 rounded-2xl p-5 border flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+          className={`lg:col-span-4 rounded-2xl p-6 border flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
             summary.needsReview > 0
               ? 'bg-primary/[0.04] border-primary/25 hover:border-primary/50'
               : 'bg-surface-container-lowest border-on-background/10 hover:border-primary/40 shadow-subtle'
@@ -237,30 +237,30 @@ export default function DashboardPage() {
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-xs font-headline font-semibold text-primary block">
+              <span className="text-base font-headline font-semibold text-primary block">
                 Needs review
               </span>
-              <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+              <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
                 Missing asset tags requiring manual comparison against room tickets
               </p>
             </div>
-            <span className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+            <span className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.6} aria-hidden="true" />
             </span>
           </div>
 
           <div className="flex items-end justify-between gap-2 pt-5 mt-4 border-t border-on-background/10">
             <div>
-              <span className="text-2xl font-mono font-semibold text-on-background tabular-nums block leading-none">
+              <span className="text-3xl font-mono font-semibold text-on-background tabular-nums block leading-none">
                 {loading ? '—' : summary.needsReview}
               </span>
-              <span className="text-[11px] text-on-surface-muted mt-1 block">
+              <span className="text-[13px] text-on-surface-muted mt-1.5 block">
                 Flagged items
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-headline font-medium text-primary">
+            <span className="inline-flex items-center gap-1.5 text-sm font-headline font-semibold text-primary">
               <span>Open queue</span>
-              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+              <ArrowRight className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
             </span>
           </div>
         </Link>
@@ -273,10 +273,10 @@ export default function DashboardPage() {
         action={
           <Link
             to="/reports"
-            className="text-xs font-headline font-medium text-primary hover:underline inline-flex items-center gap-1"
+            className="text-sm font-headline font-semibold text-primary hover:underline inline-flex items-center gap-1"
           >
             <span>View all reports</span>
-            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+            <ChevronRight className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
           </Link>
         }
         bodyClassName="p-0"
@@ -284,27 +284,27 @@ export default function DashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-surface-container-low/70 border-b border-on-background/10 text-xs font-headline font-medium text-on-surface-muted">
-                <th className="py-3 px-6">Photo</th>
-                <th className="py-3 px-6">Equipment</th>
-                <th className="py-3 px-6">Location</th>
-                <th className="py-3 px-6">Reports</th>
-                <th className="py-3 px-6">Status</th>
-                <th className="py-3 px-6">Logged</th>
-                <th className="py-3 px-6 text-right">Action</th>
+              <tr className="bg-surface-container-low/70 border-b border-on-background/10 text-[13px] font-headline font-semibold text-on-surface-muted">
+                <th className="py-3.5 px-6">Photo</th>
+                <th className="py-3.5 px-6">Equipment</th>
+                <th className="py-3.5 px-6">Location</th>
+                <th className="py-3.5 px-6">Reports</th>
+                <th className="py-3.5 px-6">Status</th>
+                <th className="py-3.5 px-6">Logged</th>
+                <th className="py-3.5 px-6 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-on-background/10 text-sm font-sans text-on-background">
+            <tbody className="divide-y divide-on-background/10 text-[15px] font-sans text-on-background">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-on-surface-muted text-xs">
+                  <td colSpan="7" className="py-12 text-center text-on-surface-muted text-sm">
                     <Loader2 className="w-5 h-5 animate-spin text-primary mx-auto mb-2" strokeWidth={1.5} />
                     <p>Loading priority reports</p>
                   </td>
                 </tr>
               ) : topReports.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-on-surface-variant text-sm">
+                  <td colSpan="7" className="py-12 text-center text-on-surface-variant text-[15px]">
                     No open reports in the queue. All campus equipment is operational.
                   </td>
                 </tr>
@@ -315,11 +315,11 @@ export default function DashboardPage() {
                     className="hover:bg-surface-container-low/60 transition-colors cursor-pointer"
                     onClick={() => navigate(`/reports/${report.id}`)}
                   >
-                    <td className="py-3.5 px-6" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-4 px-6" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => setPreviewPhoto(getFullImageUrl(report.photoUrl))}
-                        className="relative w-11 h-11 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 group block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="relative w-12 h-12 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 group block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                         aria-label={`Enlarge ${report.deviceType} evidence photo`}
                       >
                         <img
@@ -328,39 +328,39 @@ export default function DashboardPage() {
                           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                         />
                         <span className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          <Maximize2 className="w-4 h-4" strokeWidth={1.5} />
                         </span>
                       </button>
                     </td>
-                    <td className="py-3.5 px-6">
-                      <span className="font-headline font-semibold text-sm text-on-background capitalize block leading-snug">
+                    <td className="py-4 px-6">
+                      <span className="font-headline font-semibold text-[15px] text-on-background capitalize block leading-snug">
                         {report.deviceType.replace('_', ' ')}
                       </span>
                       {report.deviceNumber && (
-                        <span className="font-mono text-xs text-on-surface-muted tabular-nums">
+                        <span className="font-mono text-[13px] text-on-surface-muted tabular-nums">
                           {report.deviceNumber}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-6 text-xs">
-                      <span className="font-medium text-on-background block">{report.buildingName}</span>
-                      <span className="text-on-surface-muted tabular-nums">Room {report.roomName}</span>
+                    <td className="py-4 px-6">
+                      <span className="font-medium text-sm text-on-background block">{report.buildingName}</span>
+                      <span className="text-[13px] text-on-surface-muted tabular-nums">Room {report.roomName}</span>
                     </td>
-                    <td className="py-3.5 px-6">
+                    <td className="py-4 px-6">
                       {report.reportCount > 1 ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums bg-red-50/80 text-status-rejected border border-status-rejected/20">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[13px] font-mono font-medium tabular-nums bg-red-50/80 text-status-rejected border border-status-rejected/20">
                           {report.reportCount} reports
                         </span>
                       ) : (
-                        <span className="text-xs font-mono text-on-surface-muted tabular-nums">
+                        <span className="text-[13px] font-mono text-on-surface-muted tabular-nums">
                           1 report
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-6">
+                    <td className="py-4 px-6">
                       <Badge status={report.status} />
                     </td>
-                    <td className="py-3.5 px-6 text-xs font-mono tabular-nums text-on-surface-muted whitespace-nowrap">
+                    <td className="py-4 px-6 text-[13px] font-mono tabular-nums text-on-surface-muted whitespace-nowrap">
                       {new Date(report.createdAt).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -368,15 +368,15 @@ export default function DashboardPage() {
                         minute: '2-digit',
                       })}
                     </td>
-                    <td className="py-3.5 px-6 text-right">
+                    <td className="py-4 px-6 text-right">
                       <Link
                         to={`/reports/${report.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors"
+                        className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors"
                         title="View report details"
                         aria-label="View report details"
                       >
-                        <Eye className="w-4 h-4" strokeWidth={1.5} />
+                        <Eye className="w-[18px] h-[18px]" strokeWidth={1.6} />
                       </Link>
                     </td>
                   </tr>

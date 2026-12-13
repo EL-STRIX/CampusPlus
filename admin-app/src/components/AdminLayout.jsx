@@ -19,7 +19,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen flex bg-background text-on-background antialiased">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-60">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         <AdminHeader
           title={getPageTitle(location.pathname)}
           onMenuToggle={() => setMobileOpen(!mobileOpen)}

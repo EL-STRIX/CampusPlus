@@ -21,12 +21,12 @@ export default function Card({
         >
           <div className="min-w-0">
             {title && (
-              <h3 className="font-headline font-semibold text-base text-on-background tracking-tight">
+              <h3 className="font-headline font-semibold text-lg text-on-background tracking-tight">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="font-sans text-xs text-on-surface-muted mt-0.5">
+              <p className="font-sans text-sm text-on-surface-muted mt-0.5">
                 {subtitle}
               </p>
             )}
