@@ -499,23 +499,23 @@ export default function HomePage() {
           </div>
           <div className="md:col-span-6 flex flex-col items-start gap-4">
             <span className="text-xs font-headline font-medium text-primary">
-              Institutional reliability
+              Shared room triage
             </span>
             <h2 className="text-2xl md:text-3xl font-headline font-semibold text-on-background tracking-tight">
-              Keep campus labs and classrooms running
+              Matching reports merge into one prioritized ticket
             </h2>
             <p className="text-base font-sans text-on-surface-variant leading-relaxed">
-              Whether it is an unresponsive workstation or a flickering projector before class, submitting a photo-verified report takes seconds and routes straight to departmental maintenance staff.
+              When multiple students flag the same tagged equipment, CampusPlus combines them automatically to raise dispatch priority and records every step from Logged to Resolved.
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-4">
-              <Button to="/report" variant="primary" size="md" icon={<ArrowRight className="w-4 h-4" strokeWidth={1.75} />}>
-                Submit a fault report
+              <Button to="/track" variant="primary" size="md" icon={<ArrowRight className="w-4 h-4" strokeWidth={1.75} />}>
+                Track a ticket status
               </Button>
               <Link
-                to="/track"
+                to="/report"
                 className="text-sm font-headline font-medium text-primary hover:underline underline-offset-4 py-2"
               >
-                Check an existing ticket
+                Submit a new fault
               </Link>
             </div>
           </div>
