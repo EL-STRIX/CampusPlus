@@ -85,21 +85,25 @@ export default function Sidebar({ mobileOpen = false, setMobileOpen = () => {} }
           <Link
             to="/"
             onClick={handleNavClick}
-            className="flex items-center gap-2.5 font-headline text-lg font-semibold text-on-background tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
+            className="flex items-center gap-3 text-on-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-md"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5" fill="#004349" />
               <path
                 d="M12 7v10M7 12h10"
                 stroke="#ffffff"
-                strokeWidth="2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
               />
             </svg>
-            <span>CampusPlus</span>
-            <span className="text-xs font-mono font-normal text-on-surface-muted">
-              Admin
-            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-headline text-[21px] font-semibold tracking-tight text-on-background">
+                CampusPlus
+              </span>
+              <span className="text-xs font-mono font-medium text-primary mt-1">
+                Admin
+              </span>
+            </div>
           </Link>
           <button
             type="button"
