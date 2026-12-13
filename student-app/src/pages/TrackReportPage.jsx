@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, useParams, Link } from 'react-router-dom';
+import { useSearchParams, useParams } from 'react-router-dom';
 import {
   Search,
   X,
@@ -220,18 +220,6 @@ function TrackingFlowDiagram() {
             );
           })}
         </div>
-      </div>
-
-      {/* Bottom Helper Strip */}
-      <div className="px-6 py-3.5 bg-surface-container-low/70 border-t border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-on-surface-variant">
-        <span>Your Ticket ID is shown on the confirmation page right after submitting.</span>
-        <Link
-          to="/report"
-          className="inline-flex items-center gap-1 font-medium text-primary hover:underline whitespace-nowrap"
-        >
-          <span>Report a fault</span>
-          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-        </Link>
       </div>
     </Card>
   );
