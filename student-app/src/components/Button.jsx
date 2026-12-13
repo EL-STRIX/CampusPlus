@@ -1,75 +1,77 @@
+import { isValidElement } from 'react';
+import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { Loader2 } from 'lucide-react';
 
 export default function Button({
   children,
   variant = 'primary',
   size = 'md',
   type = 'button',
+  to = undefined,
   disabled = false,
   loading = false,
-  icon: Icon = null,
+  icon = null,
   onClick,
   className = '',
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center justify-center font-headline font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none';
+    'inline-flex items-center justify-center font-headline font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none active:scale-[0.98]';
 
   const variantStyles = {
     primary:
-      'bg-primary text-on-primary hover:bg-primary-container shadow-sm hover:shadow-md active:scale-95',
+      'bg-primary text-on-primary hover:bg-primary-container shadow-subtle',
     secondary:
-      'bg-secondary text-on-secondary hover:bg-secondary-container hover:text-on-secondary-container active:scale-95',
+      'bg-surface-container text-on-background hover:bg-surface-container-high border border-on-background/10',
     outline:
-      'border-2 border-primary text-primary hover:bg-primary/5 active:scale-95',
+      'border border-on-background/20 bg-surface-container-lowest text-on-background hover:border-primary hover:text-primary hover:bg-surface-container-low',
     surface:
-      'bg-surface-container-lowest text-primary shadow-card hover:shadow-float hover:bg-white active:scale-95',
+      'bg-surface-container-lowest text-primary shadow-subtle hover:bg-white border border-on-background/10',
     ghost:
-      'text-primary hover:bg-primary/5 active:scale-95',
+      'text-on-surface-variant hover:text-primary hover:bg-primary/5',
     danger:
-      'bg-status-rejected text-white hover:bg-red-700 shadow-sm active:scale-95',
+      'bg-status-rejected text-white hover:bg-red-800 shadow-subtle',
   };
 
   const sizeStyles = {
-    sm: 'text-xs px-3 py-1.5 rounded-lg gap-1.5',
-    md: 'text-sm px-5 py-2.5 rounded-full gap-2',
-    lg: 'text-base px-7 py-3.5 rounded-full gap-2.5 shadow-card',
+    sm: 'text-xs px-3.5 min-h-[36px] rounded-lg gap-1.5',
+    md: 'text-sm px-5 min-h-[44px] rounded-lg gap-2',
+    lg: 'text-sm sm:text-base px-6 min-h-[48px] rounded-lg gap-2',
   };
+
+  const classes = `${baseStyles} ${variantStyles[variant] || variantStyles.primary} ${
+    sizeStyles[size] || sizeStyles.md
+  } ${className}`;
+
+  const renderIcon = () => {
+    if (loading) {
+      return <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={1.75} />;
+    }
+    if (!icon) return null;
+    if (isValidElement(icon)) return icon;
+    const IconComponent = icon;
+    return <IconComponent className="w-4 h-4 shrink-0" strokeWidth={1.75} />;
+  };
+
+  if (to) {
+    return (
+      <Link to={to} onClick={onClick} className={classes} {...props}>
+        {renderIcon()}
+        {children}
+      </Link>
+    );
+  }
 
   return (
     <button
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
-      className={`${baseStyles} ${variantStyles[variant] || variantStyles.primary} ${
-        sizeStyles[size] || sizeStyles.md
-      } ${className}`}
+      className={classes}
       {...props}
     >
-      {loading ? (
-        <svg
-          className="animate-spin h-4 w-4 text-current flex-shrink-0"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v8H4z"
-          ></path>
-        </svg>
-      ) : Icon ? (
-        <Icon className="w-5 h-5 flex-shrink-0" />
-      ) : null}
+      {renderIcon()}
       {children}
     </button>
   );
@@ -80,9 +82,10 @@ Button.propTypes = {
   variant: PropTypes.oneOf(['primary', 'secondary', 'outline', 'surface', 'ghost', 'danger']),
   size: PropTypes.oneOf(['sm', 'md', 'lg']),
   type: PropTypes.oneOf(['button', 'submit', 'reset']),
+  to: PropTypes.string,
   disabled: PropTypes.bool,
   loading: PropTypes.bool,
-  icon: PropTypes.elementType,
+  icon: PropTypes.oneOfType([PropTypes.elementType, PropTypes.node]),
   onClick: PropTypes.func,
   className: PropTypes.string,
 };

@@ -5,11 +5,12 @@
 :root {
   --primary: #004349;
   --primary-container: #0d5c63;
-  --surface: #f8fafa;
-  --background: #f8fafa;
-  --on-background: #191c1d;
+  --surface: #f6f8f8;
+  --background: #f6f8f8;
+  --on-background: #14191a;
   --font-headline: 'Hanken Grotesk', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -29,15 +30,66 @@ h6 {
   font-family: var(--font-headline);
 }
 
-/* Custom interactive scale animations */
-.scale-click {
-  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+@keyframes enterFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.scale-click:hover {
-  transform: translateY(-1px);
+
+.animate-fadeIn {
+  animation: enterFadeRise 260ms var(--ease-out-expo) both;
 }
-.scale-click:active {
-  transform: scale(0.97);
+
+@keyframes diagramPulse {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.diagram-trace {
+  stroke-dasharray: 20 100;
+  stroke-dashoffset: 120;
+  animation: diagramPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.diagram-trace-delay-1 {
+  animation-delay: 0.35s;
+}
+
+.diagram-trace-delay-2 {
+  animation-delay: 0.7s;
+}
+
+.diagram-trace-delay-3 {
+  animation-delay: 1.05s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn {
+    animation: none;
+  }
+  .diagram-trace {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
 }
 
 /* Custom scrollbar */
@@ -46,10 +98,10 @@ h6 {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f0f3f3;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c5cfd0;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {

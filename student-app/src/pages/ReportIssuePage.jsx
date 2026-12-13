@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertCircle, Check, RefreshCw, ShieldCheck } from 'lucide-react';
 import { getDepartments, submitFaultReport } from '../api/reports';
 import Button from '../components/Button';
 import { Input, Select, Textarea } from '../components/FormField';
@@ -446,6 +447,7 @@ export default function ReportIssuePage() {
   // Reference Data State
   const [departments, setDepartments] = useState([]);
   const [loadingRefData, setLoadingRefData] = useState(true);
+  const [refDataError, setRefDataError] = useState(null);
 
   // Form Fields
   const [studentCode, setStudentCode] = useState('');
@@ -471,21 +473,27 @@ export default function ReportIssuePage() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState(null);
 
-  // Fetch departments on mount
-  useEffect(() => {
-    async function loadReferenceData() {
-      try {
-        setLoadingRefData(true);
-        const deptsData = await getDepartments();
-        setDepartments(deptsData || []);
-      } catch (err) {
-        setSubmitError('Failed to load campus departments. Please refresh the page.');
-      } finally {
-        setLoadingRefData(false);
-      }
+  // Fetch departments on mount / manual retry
+  const loadReferenceData = useCallback(async () => {
+    try {
+      setLoadingRefData(true);
+      setRefDataError(null);
+      const deptsData = await getDepartments();
+      setDepartments(deptsData || []);
+    } catch (err) {
+      setRefDataError(
+        err?.code === 'NETWORK_ERROR'
+          ? 'Unable to reach the backend server.'
+          : 'Backend API returned an error while reading department records.'
+      );
+    } finally {
+      setLoadingRefData(false);
     }
-    loadReferenceData();
   }, []);
+
+  useEffect(() => {
+    loadReferenceData();
+  }, [loadReferenceData]);
 
   // Compute cascading streams based on selected department
   const currentDeptObj = departments.find((d) => d.name === selectedDept);
@@ -650,72 +658,122 @@ export default function ReportIssuePage() {
     }
   };
 
+  const hasPhoto = Boolean(photoFile);
+  const hasStudent = Boolean(
+    studentCode.trim() &&
+      (selectedDept === 'OTHER'
+        ? customDepartment.trim() && customStream.trim()
+        : selectedDept &&
+          selectedStream &&
+          (selectedStream !== 'OTHER_STREAM' || customStream.trim()))
+  );
+  const hasLocation = Boolean(buildingName.trim() && roomName.trim());
+  const hasDevice = Boolean(
+    deviceType &&
+      (deviceType !== 'OTHER_DEVICE' || customDeviceType.trim()) &&
+      (numberNotVisible || deviceNumber.trim())
+  );
+
+  const checklist = [
+    { step: '1', label: 'Live equipment photo', done: hasPhoto },
+    { step: '2', label: 'Student code & department', done: hasStudent },
+    { step: '3', label: 'Building & room number', done: hasLocation },
+    { step: '4', label: 'Equipment type & tag', done: hasDevice },
+  ];
+
   return (
     <div className="pt-8 pb-16 px-gutter max-w-container-max mx-auto w-full flex-grow">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left Column: Context & Guidelines */}
-        <section className="md:col-span-4 flex flex-col justify-start sticky top-24">
-          <span className="text-xs font-headline font-bold uppercase tracking-wider text-primary mb-2">
-            Service Request
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left Column: Context & Live Progress */}
+        <section className="md:col-span-4 flex flex-col justify-start md:sticky md:top-24">
+          <span className="text-xs font-headline font-medium text-primary mb-2">
+            Service request
           </span>
-          <h1 className="text-3xl md:text-4xl font-headline font-extrabold text-on-surface mb-3 tracking-tight">
-            Report a Fault
+          <h1 className="text-3xl font-headline font-semibold text-on-background mb-3 tracking-tight">
+            Report a fault
           </h1>
           <p className="text-sm font-sans text-on-surface-variant mb-6 leading-relaxed">
-            Fill out the details below to alert facilities maintenance. Submissions are processed and prioritized automatically.
+            Fill out the details below to alert facilities maintenance. Active tickets on the same device merge automatically.
           </p>
 
-          <div className="bg-surface-container-low p-6 rounded-2xl border border-outline-variant/30 flex flex-col gap-4 shadow-subtle">
-            <h3 className="font-headline font-bold text-sm text-on-surface flex items-center gap-2">
-              <svg className="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-              </svg>
-              Before you start, you&apos;ll need:
-            </h3>
-            <ul className="flex flex-col gap-3 text-xs font-sans text-on-surface-variant">
-              <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 font-bold">1</span>
-                <span>A live photo of the broken equipment (captured directly via device camera)</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 font-bold">2</span>
-                <span>Your official student roll number and enrolled department</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 font-bold">3</span>
-                <span>Exact building and room number</span>
-              </li>
+          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-on-background/10 shadow-subtle flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline font-semibold text-sm text-on-surface">
+                Report checklist
+              </h2>
+              <span className="font-mono text-xs text-outline tabular-nums">
+                {checklist.filter((c) => c.done).length}/4
+              </span>
+            </div>
+
+            <ul className="flex flex-col gap-2.5 text-xs font-sans">
+              {checklist.map((item) => (
+                <li key={item.step} className="flex items-center gap-2.5">
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-mono text-[11px] font-medium transition-colors ${
+                      item.done
+                        ? 'bg-status-resolved text-white'
+                        : 'bg-surface-container text-on-surface-variant'
+                    }`}
+                  >
+                    {item.done ? <Check className="w-3 h-3" strokeWidth={2.25} /> : item.step}
+                  </span>
+                  <span className={item.done ? 'text-on-background font-medium' : 'text-on-surface-variant'}>
+                    {item.label}
+                  </span>
+                </li>
+              ))}
             </ul>
 
-            <div className="pt-3 border-t border-outline-variant/20 flex flex-col gap-1.5">
-              <span className="text-[11px] font-headline font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                Zero-Login Integrity Notice
-              </span>
-              <p className="text-[11px] font-sans text-on-surface-variant leading-relaxed">
-                Login is omitted for student convenience. Real-time camera evidence verifies the authentic physical state of equipment.
+            <div className="pt-3 border-t border-on-background/10 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" strokeWidth={1.5} />
+              <p className="text-xs font-sans text-on-surface-variant leading-relaxed">
+                No login required. Live camera capture verifies the physical condition of the equipment.
               </p>
             </div>
           </div>
         </section>
 
         {/* Right Column: Interactive Form */}
-        <section className="md:col-span-8 bg-surface-container-lowest p-6 sm:p-8 md:p-10 rounded-2xl shadow-card border border-outline-variant/30">
+        <section className="md:col-span-8 bg-surface-container-lowest p-6 sm:p-8 rounded-2xl shadow-card border border-on-background/10">
+          {refDataError && (
+            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-300/80 text-amber-950 text-sm font-sans flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" strokeWidth={1.75} />
+                <div>
+                  <span className="font-headline font-semibold block mb-0.5">
+                    Department list unavailable
+                  </span>
+                  <span className="text-xs text-amber-900/90 leading-relaxed block">
+                    {refDataError} Check that the backend and PostgreSQL database are connected and retry, or select &ldquo;Other (Enter department manually)&rdquo; below.
+                  </span>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={loadingRefData}
+                onClick={loadReferenceData}
+                icon={<RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />}
+                className="shrink-0 bg-white"
+              >
+                Retry
+              </Button>
+            </div>
+          )}
+
           {submitError && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-status-rejected/30 text-status-rejected text-sm font-sans flex items-start gap-3 animate-shake">
-              <svg className="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
+            <div className="mb-6 p-4 rounded-xl bg-error-container/40 border border-error/30 text-error text-sm font-sans flex items-start gap-3 animate-fadeIn">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} />
               <div>
-                <span className="font-headline font-bold block mb-0.5">Submission Error</span>
+                <span className="font-headline font-semibold block mb-0.5">Submission error</span>
                 <span>{submitError}</span>
               </div>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-7">
             {/* Section 1: Live Camera Evidence Photo */}
             <CameraCapture
               photoFile={photoFile}
@@ -725,23 +783,26 @@ export default function ReportIssuePage() {
               error={errors.photo}
             />
 
-            <hr className="border-outline-variant/30" />
+            <hr className="border-on-background/10" />
 
             {/* Section 2: Student Information & Academic Stream */}
             <div>
-              <h2 className="text-base font-headline font-bold text-on-surface mb-4">
-                Student & Academic Details
-              </h2>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="font-mono text-xs text-outline tabular-nums">02</span>
+                <h2 className="text-base font-headline font-semibold text-on-surface">
+                  Student &amp; academic details
+                </h2>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <Input
-                    label="Student Roll No / Code"
+                    label="Student roll no / code"
                     id="studentCode"
                     name="studentCode"
                     placeholder="e.g. BWU/BCA/24/330"
                     value={studentCode}
                     onChange={(e) => setStudentCode(e.target.value)}
-                    helperText="Please enter your official student registration / roll code. Submissions are logged for maintenance accountability."
+                    helperText="Official student registration or roll code for maintenance accountability."
                     error={errors.studentCode}
                     required
                   />
@@ -752,17 +813,17 @@ export default function ReportIssuePage() {
                     label="Department"
                     id="department"
                     name="department"
-                    placeholder={loadingRefData ? 'Loading departments...' : 'Select Department'}
+                    placeholder={loadingRefData ? 'Loading departments' : 'Select department'}
                     options={[
                       ...departments.map((d) => ({ value: d.name, label: d.name })),
-                      { value: 'OTHER', label: 'Other (Enter Department Manually)' },
+                      { value: 'OTHER', label: 'Other (Enter department manually)' },
                     ]}
                     value={selectedDept}
                     onChange={(e) => {
                       const val = e.target.value;
                       setSelectedDept(val);
-                      setSelectedStream(''); // Reset stream when department changes
-                      setDeviceType(''); // Reset device selection to refresh tailored list
+                      setSelectedStream('');
+                      setDeviceType('');
                       setCustomDeviceType('');
                       if (val !== 'OTHER') {
                         setCustomDepartment('');
@@ -778,10 +839,10 @@ export default function ReportIssuePage() {
                 {selectedDept === 'OTHER' ? (
                   <>
                     <Input
-                      label="Specify Department Name"
+                      label="Department name"
                       id="customDepartment"
                       name="customDepartment"
-                      placeholder="e.g. Department of Pharmacy / Law / Management"
+                      placeholder="e.g. Department of Pharmacy"
                       value={customDepartment}
                       onChange={(e) => {
                         setCustomDepartment(e.target.value);
@@ -793,10 +854,10 @@ export default function ReportIssuePage() {
                     />
 
                     <Input
-                      label="Specify Stream / Branch"
+                      label="Stream / branch"
                       id="customStream"
                       name="customStream"
-                      placeholder="e.g. B.Pharm / General / Specialized Core"
+                      placeholder="e.g. B.Pharm or General"
                       value={customStream}
                       onChange={(e) => {
                         setCustomStream(e.target.value);
@@ -810,22 +871,22 @@ export default function ReportIssuePage() {
                 ) : (
                   <>
                     <Select
-                      label="Stream / Branch"
+                      label="Stream / branch"
                       id="stream"
                       name="stream"
                       placeholder={
                         !selectedDept
-                          ? 'Select Department First'
+                          ? 'Select department first'
                           : availableStreams.length === 0
                           ? 'No streams available'
-                          : 'Select Stream / Branch'
+                          : 'Select stream / branch'
                       }
                       options={availableStreams}
                       value={selectedStream}
                       onChange={(e) => {
                         const val = e.target.value;
                         setSelectedStream(val);
-                        setDeviceType(''); // Refresh tailored devices
+                        setDeviceType('');
                         setCustomDeviceType('');
                         if (val !== 'OTHER_STREAM') {
                           setCustomStream('');
@@ -839,10 +900,10 @@ export default function ReportIssuePage() {
                     {selectedStream === 'OTHER_STREAM' && (
                       <div className="md:col-span-2">
                         <Input
-                          label="Specify Custom Specialization / Branch"
+                          label="Custom specialization / branch"
                           id="customStream"
                           name="customStream"
-                          placeholder="e.g. Dual Degree / Specialized Elective"
+                          placeholder="e.g. Dual degree or elective"
                           value={customStream}
                           onChange={(e) => {
                             setCustomStream(e.target.value);
@@ -859,10 +920,10 @@ export default function ReportIssuePage() {
 
                 <div className="md:col-span-2">
                   <Select
-                    label="Year / Semester"
+                    label="Year / semester"
                     id="yearSemester"
                     name="yearSemester"
-                    placeholder="Select Year / Semester (Optional)"
+                    placeholder="Select year / semester (optional)"
                     options={YEAR_SEMESTER_OPTIONS}
                     value={yearSemester}
                     onChange={(e) => setYearSemester(e.target.value)}
@@ -871,17 +932,22 @@ export default function ReportIssuePage() {
               </div>
             </div>
 
-            <hr className="border-outline-variant/30" />
+            <hr className="border-on-background/10" />
 
             {/* Section 3: Campus Location */}
             <div>
-              <h2 className="text-base font-headline font-bold text-on-surface mb-4">Campus Location</h2>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="font-mono text-xs text-outline tabular-nums">03</span>
+                <h2 className="text-base font-headline font-semibold text-on-surface">
+                  Campus location
+                </h2>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
-                  label="Building Name / Block / Number"
+                  label="Building name / block"
                   id="buildingName"
                   name="buildingName"
-                  placeholder="e.g. Block A, Tech Park, Main Building, Academic Block 2"
+                  placeholder="e.g. Block A, Academic Block 2"
                   value={buildingName}
                   onChange={(e) => setBuildingName(e.target.value)}
                   error={errors.buildingName}
@@ -889,10 +955,10 @@ export default function ReportIssuePage() {
                 />
 
                 <Input
-                  label="Room Number / Lab Identifier"
+                  label="Room number / lab"
                   id="roomName"
                   name="roomName"
-                  placeholder="e.g. Lab 102, Room 305, Workshop 1, Ground Floor Lab"
+                  placeholder="e.g. Lab 408, Room 305"
                   value={roomName}
                   onChange={(e) => setRoomName(e.target.value)}
                   error={errors.roomName}
@@ -901,24 +967,25 @@ export default function ReportIssuePage() {
               </div>
             </div>
 
-            <hr className="border-outline-variant/30" />
+            <hr className="border-on-background/10" />
 
             {/* Section 4: Device & Equipment Details */}
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base font-headline font-bold text-on-surface">
-                  Equipment & Device Details
+              <div className="flex items-center gap-2 mb-4">
+                <span className="font-mono text-xs text-outline tabular-nums">04</span>
+                <h2 className="text-base font-headline font-semibold text-on-surface">
+                  Equipment &amp; device details
                 </h2>
               </div>
               <div className="flex flex-col gap-4">
                 <Select
-                  label="Equipment / Device Type"
+                  label="Equipment / device type"
                   id="deviceType"
                   name="deviceType"
                   placeholder={
                     !selectedDept
-                      ? 'Select Department above to view customized devices (or choose general facility)'
-                      : `Select Equipment for ${selectedStream || selectedDept}`
+                      ? 'Select equipment or facility'
+                      : `Select equipment for ${selectedStream || selectedDept}`
                   }
                   options={availableDevices}
                   value={deviceType}
@@ -932,18 +999,18 @@ export default function ReportIssuePage() {
                   error={errors.deviceType}
                   helperText={
                     !selectedDept
-                      ? 'Tip: Select your academic department and stream in Section 2 above to view equipment customized for your branch.'
-                      : `Displaying lab equipment tailored for ${selectedStream || selectedDept} + common campus facilities.`
+                      ? 'Select your department above to filter equipment for your branch.'
+                      : `Showing equipment for ${selectedStream || selectedDept} and common facilities.`
                   }
                   required
                 />
 
                 {deviceType === 'OTHER_DEVICE' && (
                   <Input
-                    label="Specify Equipment / Device Name"
+                    label="Equipment / device name"
                     id="customDeviceType"
                     name="customDeviceType"
-                    placeholder="e.g. Spectrum Analyzer, Fiber Optic Splicer, Rotary Evaporator"
+                    placeholder="e.g. Spectrum Analyzer, Fiber Optic Splicer"
                     value={customDeviceType}
                     onChange={(e) => setCustomDeviceType(e.target.value)}
                     error={errors.customDeviceType}
@@ -953,23 +1020,26 @@ export default function ReportIssuePage() {
 
                 <div className="flex flex-col gap-2">
                   <Input
-                    label="Asset / Device Number"
+                    label="Asset / device tag number"
                     id="deviceNumber"
                     name="deviceNumber"
-                    placeholder={numberNotVisible ? 'Number disabled (Not visible)' : 'e.g. CPU-1892 or Barcode #'}
+                    placeholder={numberNotVisible ? 'Tag marked as not visible' : 'e.g. BWU/CPU/1852'}
                     value={deviceNumber}
                     onChange={(e) => setDeviceNumber(e.target.value)}
                     disabled={numberNotVisible}
                     error={errors.deviceNumber}
                     helperText={
                       !numberNotVisible
-                        ? 'Found on barcode sticker or metal asset plate.'
+                        ? 'Found on the barcode sticker or metal asset plate.'
                         : null
                     }
                     required={!numberNotVisible}
                   />
 
-                  <div className="flex items-center gap-2 mt-1">
+                  <label
+                    htmlFor="numberNotVisible"
+                    className="inline-flex items-center gap-2.5 min-h-[40px] w-fit cursor-pointer select-none"
+                  >
                     <input
                       type="checkbox"
                       id="numberNotVisible"
@@ -988,55 +1058,42 @@ export default function ReportIssuePage() {
                       }}
                       className="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary bg-surface-container-lowest cursor-pointer"
                     />
-                    <label htmlFor="numberNotVisible" className="text-xs font-sans text-on-surface-variant cursor-pointer select-none">
-                      Asset / Device tag number is missing or not visible
-                    </label>
-                  </div>
+                    <span className="text-xs font-sans text-on-surface-variant">
+                      Asset / device tag number is missing or not visible
+                    </span>
+                  </label>
                 </div>
               </div>
             </div>
 
-            <hr className="border-outline-variant/30" />
+            <hr className="border-on-background/10" />
 
             {/* Section 5: Additional Notes */}
             <Textarea
-              label="Additional Notes (Optional)"
+              label="Additional notes (optional)"
               id="additionalNotes"
               name="additionalNotes"
-              placeholder="Describe symptoms, error codes, power state, or specific desk location..."
+              placeholder="Describe symptoms, error codes, or desk position"
               value={additionalNotes}
               onChange={(e) => setAdditionalNotes(e.target.value)}
               rows={3}
               maxLength={500}
             />
 
-            {/* Section 6: Integrity Declaration & Submit Button */}
-            <div className="flex flex-col gap-4">
-              <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/30 flex items-start gap-3 text-xs text-on-surface-variant shadow-subtle">
-                <svg className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-                <div className="leading-relaxed">
-                  <span className="font-headline font-bold text-on-surface block mb-0.5">
-                    Student Honor & Truthful Reporting Policy
-                  </span>
-                  <span>
-                    By submitting, you confirm that all details provided are accurate and represent a genuine hardware defect. Since this portal operates without login for speed, reports are tracked via institutional network audit logs. Submitting false, prank, or fraudulent reports disrupts campus facilities and is strictly prohibited under institutional regulations.
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-2 flex justify-end">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  loading={submitting}
-                  className="w-full md:w-auto px-10"
-                >
-                  Submit Fault Report
-                </Button>
-              </div>
+            {/* Submit Bar */}
+            <div className="pt-2 border-t border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-xs font-sans text-on-surface-variant leading-relaxed max-w-md">
+                By submitting, you confirm this is a genuine campus equipment fault.
+              </p>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                loading={submitting}
+                className="w-full sm:w-auto px-8 shrink-0"
+              >
+                Submit fault report
+              </Button>
             </div>
           </form>
         </section>

@@ -8,13 +8,13 @@ export default function Card({
 }) {
   const variantStyles = {
     default:
-      'bg-surface-container-lowest border border-outline-variant/30 shadow-card rounded-xl p-6',
+      'bg-surface-container-lowest border border-on-background/10 shadow-subtle rounded-2xl p-6',
     flat:
-      'bg-surface-container-low border border-outline-variant/20 rounded-xl p-6',
+      'bg-surface-container-low border border-on-background/10 rounded-2xl p-6',
     elevated:
-      'bg-surface-container-lowest shadow-float rounded-xl p-8 border border-outline-variant/20',
+      'bg-surface-container-lowest shadow-card rounded-2xl p-6 sm:p-8 border border-on-background/10',
     interactive:
-      'bg-surface-container-lowest border border-outline-variant/30 shadow-card rounded-xl p-6 hover:shadow-float hover:-translate-y-0.5 transition-all duration-200 cursor-pointer',
+      'bg-surface-container-lowest border border-on-background/10 shadow-subtle rounded-2xl p-6 hover:border-primary/40 hover:shadow-card transition-[border-color,box-shadow] duration-150 ease-out cursor-pointer',
   };
 
   return (

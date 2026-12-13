@@ -4,49 +4,47 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-surface-container border-t border-outline-variant/30 mt-auto transition-colors">
-      <div className="py-12 px-gutter max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 font-headline text-xl font-bold text-primary">
-            <div className="w-6 h-6 rounded bg-primary flex items-center justify-center text-on-primary">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
+    <footer className="bg-surface-container-low border-t border-on-background/10 mt-auto">
+      <div className="py-10 px-gutter max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-2 font-headline text-base font-semibold text-on-background">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#004349" />
+              <path
+                d="M12 7v10M7 12h10"
+                stroke="#ffffff"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
             <span>CampusPlus</span>
           </div>
-          <p className="text-xs text-on-surface-variant max-w-md">
-            Fast, frictionless campus lab and classroom equipment reporting for students and staff.
+          <p className="text-xs text-on-surface-variant max-w-md leading-relaxed">
+            Zero-login campus laboratory and classroom hardware fault reporting for students and facilities staff.
           </p>
-          <span className="text-xs text-outline mt-2">
-            © {currentYear} CampusPlus. All rights reserved. Built for institutional efficiency.
+          <span className="text-xs text-outline mt-1">
+            © {currentYear} CampusPlus. Institutional equipment maintenance portal.
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-sm font-sans">
-          <Link to="/" className="text-on-surface-variant hover:text-primary transition-colors">
+        <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-sans" aria-label="Footer">
+          <Link to="/" className="text-on-surface-variant hover:text-primary transition-colors py-1">
             Home
           </Link>
-          <Link to="/report" className="text-on-surface-variant hover:text-primary transition-colors">
-            Report Issue
+          <Link to="/report" className="text-on-surface-variant hover:text-primary transition-colors py-1">
+            Report fault
           </Link>
-          <Link to="/track" className="text-on-surface-variant hover:text-primary transition-colors">
-            Track Report
+          <Link to="/track" className="text-on-surface-variant hover:text-primary transition-colors py-1">
+            Track status
           </Link>
-          <span className="text-outline/50">•</span>
-          <Link
-            to="/privacy"
-            className="text-on-surface-variant hover:text-primary transition-colors"
-          >
-            Privacy Policy
+          <span className="text-outline-variant" aria-hidden="true">|</span>
+          <Link to="/privacy" className="text-on-surface-variant hover:text-primary transition-colors py-1">
+            Privacy policy
           </Link>
-          <Link
-            to="/terms"
-            className="text-on-surface-variant hover:text-primary transition-colors"
-          >
-            Terms of Service
+          <Link to="/terms" className="text-on-surface-variant hover:text-primary transition-colors py-1">
+            Terms of service
           </Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

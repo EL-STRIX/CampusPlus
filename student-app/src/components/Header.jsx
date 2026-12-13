@@ -1,6 +1,28 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import Button from './Button';
+
+function BrandMark() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#004349" />
+      <path
+        d="M12 7v10M7 12h10"
+        stroke="#ffffff"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 export default function Header() {
   const location = useLocation();
@@ -8,120 +30,95 @@ export default function Header() {
 
   const isActive = (path) => location.pathname === path;
 
+  const navItems = [
+    { to: '/', label: 'Home', active: isActive('/') },
+    { to: '/report', label: 'Report fault', active: isActive('/report') },
+    {
+      to: '/track',
+      label: 'Track status',
+      active: location.pathname.startsWith('/track'),
+    },
+  ];
+
   return (
-    <header className="bg-surface/80 sticky top-0 w-full backdrop-blur-md border-b border-outline-variant/30 z-50 transition-all duration-200">
+    <header className="bg-surface-container-lowest/95 sticky top-0 w-full backdrop-blur-md border-b border-on-background/10 z-50">
       <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-        {/* Brand Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2 font-headline text-2xl font-extrabold text-primary hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2.5 font-headline text-xl font-semibold tracking-tight text-on-background hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg py-1"
         >
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
+          <BrandMark />
           <span>CampusPlus</span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-8">
-          <Link
-            to="/"
-            className={`text-sm font-headline transition-colors pb-1 ${
-              isActive('/')
-                ? 'text-primary font-bold border-b-2 border-primary'
-                : 'text-on-surface-variant font-medium hover:text-primary'
-            }`}
-          >
-            Home
-          </Link>
-          <Link
-            to="/report"
-            className={`text-sm font-headline transition-colors pb-1 ${
-              isActive('/report')
-                ? 'text-primary font-bold border-b-2 border-primary'
-                : 'text-on-surface-variant font-medium hover:text-primary'
-            }`}
-          >
-            Report Issue
-          </Link>
-          <Link
-            to="/track"
-            className={`text-sm font-headline transition-colors pb-1 ${
-              location.pathname.startsWith('/track')
-                ? 'text-primary font-bold border-b-2 border-primary'
-                : 'text-on-surface-variant font-medium hover:text-primary'
-            }`}
-          >
-            Track Report
-          </Link>
+        <nav className="hidden md:flex items-center gap-7" aria-label="Primary">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`relative py-2 text-sm font-sans transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded ${
+                item.active
+                  ? 'text-primary font-medium'
+                  : 'text-on-surface-variant hover:text-on-background'
+              }`}
+            >
+              {item.label}
+              {item.active && (
+                <span className="absolute inset-x-0 -bottom-[17px] h-0.5 bg-primary" />
+              )}
+            </Link>
+          ))}
         </nav>
 
-        {/* CTA Button */}
-        <div className="hidden md:block">
+        <div className="hidden md:flex items-center gap-3">
           <Link to="/report">
             <Button variant="primary" size="md">
-              Report an Issue
+              Report an issue
             </Button>
           </Link>
         </div>
 
-        {/* Mobile Hamburger Button */}
         <div className="flex md:hidden items-center">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors"
-            aria-label="Toggle Navigation Menu"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" strokeWidth={1.5} />
+            ) : (
+              <Menu className="w-5 h-5" strokeWidth={1.5} />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-surface-container-lowest border-b border-outline-variant/30 px-gutter py-4 flex flex-col gap-3 shadow-card animate-fadeIn">
-          <Link
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className={`px-3 py-2 rounded-lg font-headline text-sm ${
-              isActive('/') ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface hover:bg-surface-container'
-            }`}
-          >
-            Home
-          </Link>
-          <Link
-            to="/report"
-            onClick={() => setMobileMenuOpen(false)}
-            className={`px-3 py-2 rounded-lg font-headline text-sm ${
-              isActive('/report') ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface hover:bg-surface-container'
-            }`}
-          >
-            Report Issue
-          </Link>
-          <Link
-            to="/track"
-            onClick={() => setMobileMenuOpen(false)}
-            className={`px-3 py-2 rounded-lg font-headline text-sm ${
-              location.pathname.startsWith('/track')
-                ? 'bg-primary/10 text-primary font-bold'
-                : 'text-on-surface hover:bg-surface-container'
-            }`}
-          >
-            Track Report
-          </Link>
-          <div className="pt-2">
-            <Link to="/report" onClick={() => setMobileMenuOpen(false)} className="w-full block">
+        <div className="md:hidden bg-surface-container-lowest border-b border-on-background/10 px-gutter py-4 flex flex-col gap-1 shadow-card animate-fadeIn">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`px-3 min-h-[44px] flex items-center rounded-lg font-sans text-sm transition-colors ${
+                item.active
+                  ? 'bg-primary/10 text-primary font-medium'
+                  : 'text-on-surface hover:bg-surface-container-low'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-3 mt-1 border-t border-on-background/10">
+            <Link
+              to="/report"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full block"
+            >
               <Button variant="primary" size="md" className="w-full">
-                Report an Issue
+                Report an issue
               </Button>
             </Link>
           </div>
