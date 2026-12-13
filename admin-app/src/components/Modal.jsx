@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import PropTypes from 'prop-types';
+import { X } from 'lucide-react';
 
 export default function Modal({
   isOpen,
@@ -21,30 +22,34 @@ export default function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity"
         onClick={onClose}
-      ></div>
+      />
 
       {/* Modal Card */}
       <div
-        className={`relative bg-surface-container-lowest rounded-2xl shadow-modal border border-outline-variant/30 w-full ${maxWidth} overflow-hidden z-10 animate-scaleUp`}
+        className={`relative bg-surface-container-lowest rounded-2xl shadow-modal border border-on-background/15 w-full ${maxWidth} overflow-hidden z-10 animate-scaleUp`}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-low/50">
-          <h3 className="font-headline font-bold text-lg text-on-surface">
+        <div className="px-6 py-4 border-b border-on-background/10 flex justify-between items-center bg-surface-container-low/50">
+          <h3 className="font-headline font-semibold text-base text-on-background tracking-tight">
             {title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors"
+            aria-label="Close modal"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-on-surface-muted hover:text-on-background hover:bg-surface-container transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
 

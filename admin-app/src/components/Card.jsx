@@ -12,21 +12,21 @@ export default function Card({
 }) {
   return (
     <div
-      className={`bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-card overflow-hidden ${className}`}
+      className={`bg-surface-container-lowest border border-on-background/10 rounded-2xl shadow-card overflow-hidden ${className}`}
       {...props}
     >
       {(title || subtitle || action) && (
         <div
-          className={`px-6 py-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-lowest/50 ${headerClassName}`}
+          className={`px-6 py-4 border-b border-on-background/10 flex justify-between items-center gap-4 bg-surface-container-lowest ${headerClassName}`}
         >
-          <div>
+          <div className="min-w-0">
             {title && (
-              <h3 className="font-headline font-bold text-base md:text-lg text-on-surface">
+              <h3 className="font-headline font-semibold text-base text-on-background tracking-tight">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="font-sans text-xs text-on-surface-variant mt-0.5">
+              <p className="font-sans text-xs text-on-surface-muted mt-0.5">
                 {subtitle}
               </p>
             )}

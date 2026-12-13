@@ -1,25 +1,27 @@
 import { Link } from 'react-router-dom';
+import { Home } from 'lucide-react';
 import Button from '../components/Button';
+import Card from '../components/Card';
 
 export default function NotFoundPage() {
   return (
     <div className="flex-grow flex items-center justify-center py-20 px-gutter">
-      <div className="max-w-md w-full text-center bg-surface-container-lowest p-8 sm:p-12 rounded-3xl shadow-card border border-outline-variant/30">
-        <div className="text-7xl font-headline font-extrabold text-primary mb-3 tracking-tighter">
+      <Card className="max-w-md w-full" bodyClassName="p-8">
+        <div className="text-4xl font-mono font-semibold text-primary tabular-nums tracking-tight mb-3">
           404
         </div>
-        <h1 className="text-2xl font-headline font-bold text-on-surface mb-3">
-          Page Not Found
+        <h1 className="text-2xl font-headline font-semibold text-on-background tracking-tight mb-2">
+          Page not found
         </h1>
-        <p className="text-sm font-sans text-on-surface-variant mb-8 leading-relaxed">
+        <p className="text-sm font-sans text-on-surface-variant mb-6 leading-relaxed">
           The requested admin page could not be located.
         </p>
         <Link to="/">
-          <Button variant="primary" size="md">
-            Return to Dashboard
+          <Button variant="primary" size="md" icon={Home}>
+            Return to dashboard
           </Button>
         </Link>
-      </div>
+      </Card>
     </div>
   );
 }

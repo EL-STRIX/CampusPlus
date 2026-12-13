@@ -1,4 +1,6 @@
+import { isValidElement } from 'react';
 import PropTypes from 'prop-types';
+import { Loader2 } from 'lucide-react';
 
 export default function Button({
   children,
@@ -7,33 +9,43 @@ export default function Button({
   type = 'button',
   disabled = false,
   loading = false,
-  icon: Icon = null,
+  icon = null,
   onClick,
   className = '',
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center justify-center font-headline font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'inline-flex items-center justify-center font-headline font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none select-none active:scale-[0.98]';
 
   const variantStyles = {
     primary:
-      'bg-primary text-on-primary hover:bg-primary-container shadow-sm hover:shadow active:scale-95',
+      'bg-primary text-on-primary hover:bg-primary-container shadow-subtle',
     secondary:
-      'bg-secondary text-on-secondary hover:bg-secondary-container hover:text-on-secondary-container active:scale-95',
+      'bg-surface-container text-on-background hover:bg-surface-container-high border border-on-background/10',
     outline:
-      'border border-outline-variant hover:border-primary hover:text-primary text-on-surface bg-surface-container-lowest active:scale-95',
+      'border border-on-background/15 hover:border-primary hover:text-primary text-on-background bg-surface-container-lowest hover:bg-surface-container-low',
     danger:
-      'bg-status-rejected text-white hover:bg-red-700 shadow-sm active:scale-95',
+      'bg-status-rejected text-white hover:bg-red-800 shadow-subtle',
     ghost:
-      'text-on-surface-variant hover:text-primary hover:bg-surface-container active:scale-95',
+      'text-on-surface-variant hover:text-primary hover:bg-surface-container-low',
     success:
-      'bg-status-resolved text-white hover:bg-emerald-600 shadow-sm active:scale-95',
+      'bg-status-resolved text-white hover:bg-emerald-800 shadow-subtle',
   };
 
   const sizeStyles = {
-    sm: 'text-xs px-2.5 py-1.5 rounded-lg gap-1.5',
-    md: 'text-sm px-4 py-2 rounded-lg gap-2',
-    lg: 'text-base px-6 py-2.5 rounded-xl gap-2',
+    sm: 'text-xs px-3 min-h-[34px] rounded-lg gap-1.5',
+    md: 'text-sm px-4 min-h-[40px] rounded-lg gap-2',
+    lg: 'text-sm sm:text-base px-5 min-h-[44px] rounded-lg gap-2',
+  };
+
+  const renderIcon = () => {
+    if (loading) {
+      return <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={1.75} />;
+    }
+    if (!icon) return null;
+    if (isValidElement(icon)) return icon;
+    const IconComponent = icon;
+    return <IconComponent className="w-4 h-4 shrink-0" strokeWidth={1.75} />;
   };
 
   return (
@@ -46,30 +58,7 @@ export default function Button({
       } ${className}`}
       {...props}
     >
-      {loading ? (
-        <svg
-          className="animate-spin h-4 w-4 text-current flex-shrink-0"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v8H4z"
-          ></path>
-        </svg>
-      ) : Icon ? (
-        <Icon className="w-4 h-4 flex-shrink-0" />
-      ) : null}
+      {renderIcon()}
       {children}
     </button>
   );
@@ -82,7 +71,7 @@ Button.propTypes = {
   type: PropTypes.oneOf(['button', 'submit', 'reset']),
   disabled: PropTypes.bool,
   loading: PropTypes.bool,
-  icon: PropTypes.elementType,
+  icon: PropTypes.oneOfType([PropTypes.elementType, PropTypes.node]),
   onClick: PropTypes.func,
   className: PropTypes.string,
 };

@@ -1,5 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  Inbox,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  ChevronRight,
+  Eye,
+  Loader2,
+  Maximize2,
+} from 'lucide-react';
 import { getDashboardSummary, getReports } from '../api/admin';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
@@ -50,178 +61,178 @@ export default function DashboardPage() {
     return `${apiBase}${url}`;
   };
 
+  const statTiles = [
+    {
+      label: 'Open',
+      value: summary.open,
+      hint: 'Awaiting dispatch',
+      dotColor: 'bg-status-open',
+      icon: Inbox,
+      iconColor: 'text-status-open',
+      to: '/reports?status=open',
+    },
+    {
+      label: 'In progress',
+      value: summary.inProgress,
+      hint: 'Technician active',
+      dotColor: 'bg-status-in-progress',
+      icon: Clock,
+      iconColor: 'text-status-in-progress',
+      to: '/reports?status=in_progress',
+    },
+    {
+      label: 'Resolved',
+      value: summary.resolved,
+      hint: 'Repairs completed',
+      dotColor: 'bg-status-resolved',
+      icon: CheckCircle2,
+      iconColor: 'text-status-resolved',
+      to: '/reports?status=resolved',
+    },
+    {
+      label: 'Rejected',
+      value: summary.rejected,
+      hint: 'Closed / declined',
+      dotColor: 'bg-status-rejected',
+      icon: XCircle,
+      iconColor: 'text-status-rejected',
+      to: '/reports?status=rejected',
+    },
+    {
+      label: 'Needs review',
+      value: summary.needsReview,
+      hint: 'Tag verification',
+      dotColor: 'bg-primary',
+      icon: AlertTriangle,
+      iconColor: 'text-primary',
+      to: '/needs-review',
+      highlight: true,
+    },
+  ];
+
+  const totalPipeline = summary.open + summary.inProgress + summary.resolved + summary.rejected;
+
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn">
       {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl md:text-3xl font-headline font-bold text-on-surface tracking-tight">
-            Facilities Overview
+          <h2 className="text-2xl font-headline font-semibold text-on-background tracking-tight">
+            Facilities overview
           </h2>
           <p className="text-sm font-sans text-on-surface-variant mt-1">
-            Real-time status of campus hardware tickets and prioritized repairs.
+            Campus hardware ticket counts, active queue, and deduplication alerts.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link
-            to="/needs-review"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-status-needs-review/10 text-status-needs-review border border-status-needs-review/30 font-headline font-bold text-sm hover:bg-status-needs-review/20 transition-colors"
-          >
-            <span>Needs Review</span>
-            <span className="px-2 py-0.5 rounded-full bg-status-needs-review text-white text-xs">
-              {summary.needsReview}
-            </span>
-          </Link>
-        </div>
+
+        <Link
+          to="/needs-review"
+          className="inline-flex items-center gap-2 px-3.5 min-h-[38px] rounded-lg bg-surface-container-lowest border border-on-background/15 text-on-background font-headline font-medium text-xs hover:border-primary hover:text-primary transition-colors shadow-subtle w-fit"
+        >
+          <AlertTriangle className="w-3.5 h-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+          <span>Needs review</span>
+          <span className="font-mono text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+            {summary.needsReview}
+          </span>
+        </Link>
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-status-rejected/30 text-status-rejected text-sm font-medium">
+        <div className="p-4 rounded-xl bg-red-50 border border-status-rejected/25 text-status-rejected text-sm font-medium">
           {error}
         </div>
       )}
 
-      {/* 5 Summary Stat Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {/* 1. Total Open Card */}
-        <div
-          onClick={() => navigate('/reports?status=open')}
-          className="bg-surface-container-lowest rounded-2xl p-5 border-t-4 border-status-open border-x border-b border-outline-variant/30 shadow-card hover:-translate-y-1 hover:shadow-float transition-all duration-200 cursor-pointer group"
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="font-eyebrow text-eyebrow text-on-surface-variant uppercase tracking-wider block">
-                Total Open
-              </span>
-              <span className="text-3xl font-headline font-extrabold text-primary mt-1.5 block">
-                {loading ? '...' : summary.open}
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-status-open flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <span className="text-xs text-on-surface-variant mt-3 block">
-            Awaiting maintenance
-          </span>
-        </div>
+      {/* Summary Metric Strip */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {statTiles.map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <button
+              key={tile.label}
+              type="button"
+              onClick={() => navigate(tile.to)}
+              className={`text-left bg-surface-container-lowest rounded-2xl p-5 border transition-[border-color,box-shadow] duration-150 shadow-subtle hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                tile.highlight
+                  ? 'border-primary/25 hover:border-primary/60'
+                  : 'border-on-background/10 hover:border-primary/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-headline font-medium text-on-surface-variant">
+                  <span className={`w-1.5 h-1.5 rounded-full ${tile.dotColor}`} />
+                  <span>{tile.label}</span>
+                </span>
+                <Icon className={`w-4 h-4 shrink-0 ${tile.iconColor}`} strokeWidth={1.75} aria-hidden="true" />
+              </div>
 
-        {/* 2. In Progress Card */}
-        <div
-          onClick={() => navigate('/reports?status=in_progress')}
-          className="bg-surface-container-lowest rounded-2xl p-5 border-t-4 border-status-in-progress border-x border-b border-outline-variant/30 shadow-card hover:-translate-y-1 hover:shadow-float transition-all duration-200 cursor-pointer group"
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="font-eyebrow text-eyebrow text-on-surface-variant uppercase tracking-wider block">
-                In Progress
-              </span>
-              <span className="text-3xl font-headline font-extrabold text-primary mt-1.5 block">
-                {loading ? '...' : summary.inProgress}
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-status-in-progress flex items-center justify-center group-hover:bg-amber-100 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <span className="text-xs text-on-surface-variant mt-3 block">
-            Currently repairing
-          </span>
-        </div>
+              <div className="text-3xl font-mono font-semibold text-on-background tabular-nums tracking-tight">
+                {loading ? '—' : tile.value}
+              </div>
 
-        {/* 3. Resolved Card */}
-        <div
-          onClick={() => navigate('/reports?status=resolved')}
-          className="bg-surface-container-lowest rounded-2xl p-5 border-t-4 border-status-resolved border-x border-b border-outline-variant/30 shadow-card hover:-translate-y-1 hover:shadow-float transition-all duration-200 cursor-pointer group"
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="font-eyebrow text-eyebrow text-on-surface-variant uppercase tracking-wider block">
-                Resolved
+              <span className="text-xs text-on-surface-muted mt-1.5 block">
+                {tile.hint}
               </span>
-              <span className="text-3xl font-headline font-extrabold text-primary mt-1.5 block">
-                {loading ? '...' : summary.resolved}
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-status-resolved flex items-center justify-center group-hover:bg-emerald-100 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <span className="text-xs text-on-surface-variant mt-3 block">
-            Repairs completed
-          </span>
-        </div>
-
-        {/* 4. Rejected Card */}
-        <div
-          onClick={() => navigate('/reports?status=rejected')}
-          className="bg-surface-container-lowest rounded-2xl p-5 border-t-4 border-status-rejected border-x border-b border-outline-variant/30 shadow-card hover:-translate-y-1 hover:shadow-float transition-all duration-200 cursor-pointer group"
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="font-eyebrow text-eyebrow text-on-surface-variant uppercase tracking-wider block">
-                Rejected
-              </span>
-              <span className="text-3xl font-headline font-extrabold text-primary mt-1.5 block">
-                {loading ? '...' : summary.rejected}
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-status-rejected flex items-center justify-center group-hover:bg-rose-100 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <span className="text-xs text-on-surface-variant mt-3 block">
-            Dismissed tickets
-          </span>
-        </div>
-
-        {/* 5. Needs Review Card */}
-        <div
-          onClick={() => navigate('/needs-review')}
-          className="bg-surface-container-lowest rounded-2xl p-5 border-t-4 border-status-needs-review border-x border-b border-outline-variant/30 shadow-card hover:-translate-y-1 hover:shadow-float transition-all duration-200 cursor-pointer group relative overflow-hidden"
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="font-eyebrow text-eyebrow text-on-surface-variant uppercase tracking-wider block">
-                Needs Review
-              </span>
-              <span className="text-3xl font-headline font-extrabold text-primary mt-1.5 block">
-                {loading ? '...' : summary.needsReview}
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-status-needs-review flex items-center justify-center group-hover:bg-purple-100 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-          </div>
-          <span className="text-xs text-status-needs-review font-medium mt-3 block">
-            Flagged duplicate queue
-          </span>
-        </div>
+            </button>
+          );
+        })}
       </section>
+
+      {/* Live Queue Distribution Bar */}
+      {!loading && totalPipeline > 0 && (
+        <div className="bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
+            <span className="font-headline font-semibold text-on-background">
+              Ticket distribution
+            </span>
+            <span className="font-mono text-on-surface-muted tabular-nums">
+              {totalPipeline} total tracked
+            </span>
+          </div>
+          <div className="h-2 w-full rounded-full overflow-hidden bg-surface-container flex">
+            {summary.open > 0 && (
+              <div
+                style={{ width: `${(summary.open / totalPipeline) * 100}%` }}
+                className="bg-status-open h-full"
+                title={`Open: ${summary.open}`}
+              />
+            )}
+            {summary.inProgress > 0 && (
+              <div
+                style={{ width: `${(summary.inProgress / totalPipeline) * 100}%` }}
+                className="bg-status-in-progress h-full"
+                title={`In progress: ${summary.inProgress}`}
+              />
+            )}
+            {summary.resolved > 0 && (
+              <div
+                style={{ width: `${(summary.resolved / totalPipeline) * 100}%` }}
+                className="bg-status-resolved h-full"
+                title={`Resolved: ${summary.resolved}`}
+              />
+            )}
+            {summary.rejected > 0 && (
+              <div
+                style={{ width: `${(summary.rejected / totalPipeline) * 100}%` }}
+                className="bg-status-rejected h-full"
+                title={`Rejected: ${summary.rejected}`}
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Active Open Reports Table */}
       <Card
-        title="Active Open Reports"
-        subtitle="Latest campus hardware complaints and elevated student reports"
+        title="Active open reports"
+        subtitle="Latest hardware complaints awaiting technician dispatch"
         action={
           <Link
             to="/reports"
-            className="text-xs font-headline font-bold text-primary hover:text-primary-container flex items-center gap-1 transition-colors"
+            className="text-xs font-headline font-medium text-primary hover:underline inline-flex items-center gap-1"
           >
-            <span>View All Reports</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <span>View all reports</span>
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
           </Link>
         }
         bodyClassName="p-0"
@@ -229,76 +240,83 @@ export default function DashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/30 text-xs font-headline font-bold uppercase tracking-wider text-on-surface-variant">
-                <th className="py-3.5 px-6">Photo</th>
-                <th className="py-3.5 px-6">Device</th>
-                <th className="py-3.5 px-6">Location</th>
-                <th className="py-3.5 px-6">Report Count</th>
-                <th className="py-3.5 px-6">Status</th>
-                <th className="py-3.5 px-6">Date</th>
-                <th className="py-3.5 px-6 text-right">Action</th>
+              <tr className="bg-surface-container-low/70 border-b border-on-background/10 text-xs font-headline font-medium text-on-surface-muted">
+                <th className="py-3 px-6">Photo</th>
+                <th className="py-3 px-6">Equipment</th>
+                <th className="py-3 px-6">Location</th>
+                <th className="py-3 px-6">Reports</th>
+                <th className="py-3 px-6">Status</th>
+                <th className="py-3 px-6">Logged</th>
+                <th className="py-3 px-6 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant/20 text-sm font-sans text-on-surface">
+            <tbody className="divide-y divide-on-background/10 text-sm font-sans text-on-background">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-on-surface-variant text-sm">
-                    <div className="inline-block w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin mb-2"></div>
-                    <p>Loading top priority reports...</p>
+                  <td colSpan="7" className="py-12 text-center text-on-surface-muted text-xs">
+                    <Loader2 className="w-5 h-5 animate-spin text-primary mx-auto mb-2" strokeWidth={1.75} />
+                    <p>Loading priority reports</p>
                   </td>
                 </tr>
               ) : topReports.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-12 text-center text-on-surface-variant text-sm">
-                    No active open reports found. All campus equipment is operational!
+                    No open reports in the queue. All campus equipment is operational.
                   </td>
                 </tr>
               ) : (
                 topReports.map((report) => (
                   <tr
                     key={report.id}
-                    className="hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
+                    className="hover:bg-surface-container-low/60 transition-colors cursor-pointer"
                     onClick={() => navigate(`/reports/${report.id}`)}
                   >
                     <td className="py-3.5 px-6" onClick={(e) => e.stopPropagation()}>
-                      <div
+                      <button
+                        type="button"
                         onClick={() => setPreviewPhoto(getFullImageUrl(report.photoUrl))}
-                        className="w-12 h-12 rounded-lg bg-surface-container overflow-hidden border border-outline-variant/30 hover:opacity-80 transition-opacity cursor-zoom-in flex-shrink-0"
+                        className="relative w-12 h-12 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 group block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        aria-label={`Enlarge ${report.deviceType} evidence photo`}
                       >
                         <img
                           src={getFullImageUrl(report.photoUrl)}
                           alt="Device preview"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                         />
-                      </div>
+                        <span className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </span>
+                      </button>
                     </td>
-                    <td className="py-3.5 px-6 font-headline font-semibold text-on-surface">
-                      <span className="capitalize block">{report.deviceType.replace('_', ' ')}</span>
+                    <td className="py-3.5 px-6">
+                      <span className="font-headline font-semibold text-sm text-on-background capitalize block leading-snug">
+                        {report.deviceType.replace('_', ' ')}
+                      </span>
                       {report.deviceNumber && (
-                        <span className="font-mono text-xs text-on-surface-variant font-normal">
-                          Tag: {report.deviceNumber}
+                        <span className="font-mono text-xs text-on-surface-muted tabular-nums">
+                          {report.deviceNumber}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-6 text-on-surface-variant text-xs">
-                      <span className="font-semibold text-on-surface block">{report.buildingName}</span>
-                      <span>Room {report.roomName}</span>
+                    <td className="py-3.5 px-6 text-xs">
+                      <span className="font-medium text-on-background block">{report.buildingName}</span>
+                      <span className="text-on-surface-muted tabular-nums">Room {report.roomName}</span>
                     </td>
                     <td className="py-3.5 px-6">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-headline font-bold ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums ${
                           report.reportCount > 1
-                            ? 'bg-red-50 text-status-rejected border border-status-rejected/30'
-                            : 'bg-slate-100 text-slate-700'
+                            ? 'bg-red-50 text-status-rejected border border-status-rejected/25'
+                            : 'bg-surface-container text-on-surface-variant'
                         }`}
                       >
-                        {report.reportCount} {report.reportCount === 1 ? 'Report' : 'Reports'}
+                        {report.reportCount} {report.reportCount === 1 ? 'report' : 'reports'}
                       </span>
                     </td>
                     <td className="py-3.5 px-6">
                       <Badge status={report.status} />
                     </td>
-                    <td className="py-3.5 px-6 text-xs text-on-surface-variant whitespace-nowrap">
+                    <td className="py-3.5 px-6 text-xs font-mono tabular-nums text-on-surface-muted whitespace-nowrap">
                       {new Date(report.createdAt).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -310,13 +328,11 @@ export default function DashboardPage() {
                       <Link
                         to={`/reports/${report.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors inline-block"
-                        title="View Report"
+                        className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors"
+                        title="View report details"
+                        aria-label="View report details"
                       >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        </svg>
+                        <Eye className="w-4 h-4" strokeWidth={1.75} />
                       </Link>
                     </td>
                   </tr>
@@ -331,15 +347,15 @@ export default function DashboardPage() {
       <Modal
         isOpen={Boolean(previewPhoto)}
         onClose={() => setPreviewPhoto(null)}
-        title="Evidence Photo"
+        title="Evidence photo"
         maxWidth="max-w-2xl"
       >
         {previewPhoto && (
           <div className="flex flex-col items-center">
             <img
               src={previewPhoto}
-              alt="Full Evidence"
-              className="max-h-[70vh] w-auto object-contain rounded-lg border border-outline-variant/30"
+              alt="Full evidence"
+              className="max-h-[70vh] w-auto object-contain rounded-xl border border-on-background/10"
             />
           </div>
         )}

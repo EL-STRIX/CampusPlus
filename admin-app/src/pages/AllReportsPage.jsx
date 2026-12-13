@@ -1,5 +1,15 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import {
+  Search,
+  X,
+  ChevronDown,
+  ChevronRight,
+  Tag,
+  Building2,
+  Loader2,
+  Maximize2,
+} from 'lucide-react';
 import { getReports, getDepartments, getBuildings } from '../api/admin';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
@@ -210,20 +220,20 @@ export default function AllReportsPage() {
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Header & Controls Panel */}
-      <div className="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 shadow-card space-y-5">
+      <div className="bg-surface-container-lowest p-5 sm:p-6 rounded-2xl border border-on-background/10 shadow-card space-y-5">
         {/* Top: Title & Count & Reset Button */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-headline font-bold text-on-surface tracking-tight">
-                All Equipment Reports
+              <h2 className="text-2xl font-headline font-semibold text-on-background tracking-tight">
+                All equipment reports
               </h2>
-              <span className="px-3 py-1 rounded-full text-xs font-headline font-bold bg-primary/10 text-primary border border-primary/20">
-                {pagination.totalReports} {pagination.totalReports === 1 ? 'Report' : 'Reports'}
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums bg-primary/10 text-primary border border-primary/20">
+                {pagination.totalReports} {pagination.totalReports === 1 ? 'report' : 'reports'}
               </span>
             </div>
-            <p className="text-xs font-sans text-on-surface-variant mt-1">
-              Search, filter, categorize, and manage campus hardware tickets across all facilities.
+            <p className="text-sm font-sans text-on-surface-variant mt-1">
+              Search, filter, and manage campus hardware tickets across all facilities.
             </p>
           </div>
 
@@ -231,31 +241,28 @@ export default function AllReportsPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-headline font-bold text-status-rejected hover:bg-rose-100/70 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 transition-all shadow-sm flex-shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-headline font-medium text-status-rejected hover:bg-red-100/70 px-3 min-h-[34px] rounded-lg bg-red-50 border border-status-rejected/25 transition-colors shrink-0"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-              Clear All Filters
+              <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>Clear filters</span>
             </button>
           )}
         </div>
 
-        {/* Middle: Omni Search Bar & Sort Dropdown */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 pt-1">
-          {/* Omni Search */}
+        {/* Middle: Search Bar & Sort Dropdown */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-grow">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </span>
+            <Search
+              className="w-4 h-4 text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
             <input
               type="text"
-              placeholder="Search by student roll, asset tag, room, building, device, or problem description..."
+              placeholder="Search student roll, asset tag, room, building, or device..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 text-xs font-sans rounded-xl border border-outline-variant/60 bg-surface-container-low focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all placeholder:text-on-surface-variant/60 shadow-inner"
+              className="w-full pl-10 pr-9 min-h-[42px] text-sm font-sans rounded-lg border border-on-background/15 bg-surface-container-lowest shadow-subtle hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] placeholder:text-on-surface-muted"
             />
             {searchInput && (
               <button
@@ -264,15 +271,16 @@ export default function AllReportsPage() {
                   setSearchInput('');
                   updateFilter('search', '');
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface text-sm font-bold w-5 h-5 flex items-center justify-center rounded-full hover:bg-surface-container"
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-muted hover:text-on-background w-7 h-7 flex items-center justify-center rounded-md hover:bg-surface-container"
               >
-                ×
+                <X className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             )}
           </form>
 
           {/* Sort Dropdown */}
-          <div className="relative flex-shrink-0 md:w-80">
+          <div className="relative shrink-0 md:w-72 group">
             <select
               value={`${sortByParam}_${sortOrderParam}`}
               onChange={(e) => {
@@ -283,144 +291,141 @@ export default function AllReportsPage() {
                 next.set('page', '1');
                 setSearchParams(next);
               }}
-              className="w-full appearance-none text-xs font-headline font-semibold pl-3.5 pr-8 py-2.5 rounded-xl border border-outline-variant/60 bg-surface-container-low text-on-surface hover:bg-surface-container-lowest focus:border-primary focus:outline-none transition-colors cursor-pointer shadow-sm"
+              aria-label="Sort reports"
+              className="w-full appearance-none text-xs font-headline font-medium pl-3.5 pr-10 min-h-[42px] rounded-lg border border-on-background/15 bg-surface-container-lowest text-on-background shadow-subtle hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] cursor-pointer"
             >
-              <option value="status_workflow_asc">⚡ Sort: Open (Newest First) → In Progress → Solved</option>
-              <option value="createdAt_desc">🕒 Sort: All Newest First</option>
-              <option value="createdAt_asc">⏳ Sort: All Oldest First</option>
-              <option value="reportCount_desc">🔥 Sort: Priority (Most Reported)</option>
+              <option value="status_workflow_asc">Sort: Open first → In progress → Resolved</option>
+              <option value="createdAt_desc">Sort: Newest first</option>
+              <option value="createdAt_asc">Sort: Oldest first</option>
+              <option value="reportCount_desc">Sort: Most reported</option>
             </select>
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </span>
+            <ChevronDown
+              className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </div>
         </div>
 
         {/* Bottom: 4 Structured Filter Columns */}
-        <div className="pt-3 border-t border-outline-variant/20">
+        <div className="pt-4 border-t border-on-background/10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* 1. Status Filter */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-headline font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              <label className="text-xs font-headline font-medium text-on-surface-muted block">
                 Status
               </label>
-              <div className="relative">
+              <div className="relative group">
                 <select
                   value={statusParam}
                   onChange={(e) => updateFilter('status', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-8 py-2.5 rounded-xl border ${
+                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                     statusParam
-                      ? 'border-primary bg-primary/5 text-primary font-bold shadow-sm'
-                      : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:bg-surface-container-lowest'
-                  } focus:border-primary focus:outline-none transition-colors cursor-pointer`}
+                      ? 'border-primary bg-primary/5 text-primary font-medium'
+                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                  }`}
                 >
-                  <option value="">All Statuses</option>
-                  <option value="open">🟢 Open (New Ticket)</option>
-                  <option value="in_progress">🟡 In Progress (Repairing)</option>
-                  <option value="resolved">🔵 Resolved (Fixed)</option>
-                  <option value="rejected">🔴 Rejected (Closed)</option>
+                  <option value="">All statuses</option>
+                  <option value="open">Open</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="rejected">Rejected</option>
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </span>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </div>
             </div>
 
             {/* 2. Department Filter */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-headline font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              <label className="text-xs font-headline font-medium text-on-surface-muted block">
                 Department
               </label>
-              <div className="relative">
+              <div className="relative group">
                 <select
                   value={departmentParam}
                   onChange={(e) => updateFilter('department', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-8 py-2.5 rounded-xl border truncate ${
+                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border truncate shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                     departmentParam
-                      ? 'border-primary bg-primary/5 text-primary font-bold shadow-sm'
-                      : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:bg-surface-container-lowest'
-                  } focus:border-primary focus:outline-none transition-colors cursor-pointer`}
+                      ? 'border-primary bg-primary/5 text-primary font-medium'
+                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                  }`}
                 >
-                  <option value="">All Departments</option>
+                  <option value="">All departments</option>
                   {departments.map((d) => (
                     <option key={d.id} value={d.name}>
                       {d.name}
                     </option>
                   ))}
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </span>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </div>
             </div>
 
             {/* 3. Campus Building Filter */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-headline font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                Campus Building
+              <label className="text-xs font-headline font-medium text-on-surface-muted block">
+                Campus building
               </label>
-              <div className="relative">
+              <div className="relative group">
                 <select
                   value={buildingParam}
                   onChange={(e) => updateFilter('buildingId', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-8 py-2.5 rounded-xl border truncate ${
+                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border truncate shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                     buildingParam
-                      ? 'border-primary bg-primary/5 text-primary font-bold shadow-sm'
-                      : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:bg-surface-container-lowest'
-                  } focus:border-primary focus:outline-none transition-colors cursor-pointer`}
+                      ? 'border-primary bg-primary/5 text-primary font-medium'
+                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                  }`}
                 >
-                  <option value="">All Buildings</option>
+                  <option value="">All buildings</option>
                   {buildings.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
                     </option>
                   ))}
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </span>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </div>
             </div>
 
             {/* 4. Equipment Filter */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-headline font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              <label className="text-xs font-headline font-medium text-on-surface-muted block">
                 Equipment
               </label>
-              <div className="relative">
+              <div className="relative group">
                 <select
                   value={deviceTypeParam}
                   onChange={(e) => updateFilter('deviceType', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-8 py-2.5 rounded-xl border truncate ${
+                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border truncate shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
                     deviceTypeParam
-                      ? 'border-primary bg-primary/5 text-primary font-bold cursor-pointer shadow-sm'
-                      : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:bg-surface-container-lowest cursor-pointer'
-                  } focus:border-primary focus:outline-none transition-colors`}
+                      ? 'border-primary bg-primary/5 text-primary font-medium'
+                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                  }`}
                 >
-                  <option value="">All Equipment</option>
+                  <option value="">All equipment</option>
                   {availableEquipment.map((dt) => (
                     <option key={dt.value} value={dt.value}>
                       {dt.label}
                     </option>
                   ))}
                 </select>
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </span>
+                <ChevronDown
+                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </div>
@@ -428,7 +433,7 @@ export default function AllReportsPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-status-rejected/30 text-status-rejected text-sm font-medium">
+        <div className="p-4 rounded-xl bg-red-50 border border-status-rejected/25 text-status-rejected text-sm font-medium">
           {error}
         </div>
       )}
@@ -438,79 +443,84 @@ export default function AllReportsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/30 text-xs font-headline font-bold uppercase tracking-wider text-on-surface-variant">
-                <th className="py-3.5 px-6">Photo</th>
-                <th className="py-3.5 px-6">Equipment & Asset Tag</th>
-                <th className="py-3.5 px-6">Campus Location</th>
-                <th className="py-3.5 px-6">Reports</th>
-                <th className="py-3.5 px-6">Status</th>
-                <th className="py-3.5 px-6">Reported At</th>
-                <th className="py-3.5 px-6 text-right">Action</th>
+              <tr className="bg-surface-container-low/70 border-b border-on-background/10 text-xs font-headline font-medium text-on-surface-muted">
+                <th className="py-3 px-6">Photo</th>
+                <th className="py-3 px-6">Equipment &amp; asset tag</th>
+                <th className="py-3 px-6">Campus location</th>
+                <th className="py-3 px-6">Reports</th>
+                <th className="py-3 px-6">Status</th>
+                <th className="py-3 px-6">Logged</th>
+                <th className="py-3 px-6 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant/20 text-sm font-sans text-on-surface">
+            <tbody className="divide-y divide-on-background/10 text-sm font-sans text-on-background">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="py-16 text-center text-on-surface-variant">
-                    <div className="inline-block w-7 h-7 border-3 border-primary/30 border-t-primary rounded-full animate-spin mb-2"></div>
-                    <p className="text-xs font-headline font-semibold">Fetching campus reports...</p>
+                  <td colSpan="7" className="py-16 text-center text-on-surface-muted">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-2" strokeWidth={1.75} />
+                    <p className="text-xs font-headline font-medium">Fetching campus reports</p>
                   </td>
                 </tr>
               ) : reports.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-16 text-center text-on-surface-variant">
-                    <p className="font-headline font-bold text-base mb-1">No reports found</p>
-                    <p className="text-xs text-outline">Try adjusting or resetting your search filters.</p>
+                    <p className="font-headline font-semibold text-base text-on-background mb-1">
+                      No matching reports
+                    </p>
+                    <p className="text-xs text-on-surface-muted">
+                      Try adjusting or clearing the active filters.
+                    </p>
                   </td>
                 </tr>
               ) : (
                 reports.map((report) => (
                   <tr
                     key={report.id}
-                    className="hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
+                    className="hover:bg-surface-container-low/60 transition-colors cursor-pointer"
                     onClick={() => navigate(`/reports/${report.id}`)}
                   >
                     <td className="py-3.5 px-6" onClick={(e) => e.stopPropagation()}>
-                      <div
+                      <button
+                        type="button"
                         onClick={() => setPreviewPhoto(getFullImageUrl(report.photoUrl))}
-                        className="w-12 h-12 rounded-xl bg-surface-container overflow-hidden border border-outline-variant/40 hover:opacity-80 transition-opacity cursor-zoom-in flex-shrink-0 shadow-sm"
+                        className="relative w-12 h-12 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 group block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        aria-label={`Enlarge ${report.deviceType} evidence photo`}
                       >
                         <img
                           src={getFullImageUrl(report.photoUrl)}
                           alt="Device thumbnail"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                         />
-                      </div>
+                        <span className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        </span>
+                      </button>
                     </td>
                     <td className="py-3.5 px-6">
                       <div className="space-y-1">
-                        <span className="font-headline font-bold text-sm text-on-surface block leading-tight">
+                        <span className="font-headline font-semibold text-sm text-on-background block leading-tight">
                           {report.deviceType}
                         </span>
                         {report.deviceNumber ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-xs text-on-surface-variant bg-surface-container px-2 py-0.5 rounded border border-outline-variant/40">
-                            <svg className="w-3 h-3 text-outline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                            </svg>
-                            {report.deviceNumber}
+                          <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-on-surface-variant bg-surface-container-low px-2 py-0.5 rounded border border-on-background/10">
+                            <Tag className="w-3 h-3 text-on-surface-muted" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{report.deviceNumber}</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] text-outline italic">No tag visible</span>
+                          <span className="text-xs text-on-surface-muted">No tag visible</span>
                         )}
                       </div>
                     </td>
                     <td className="py-3.5 px-6 text-xs text-on-surface-variant">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 font-semibold text-on-surface">
-                          <svg className="w-3.5 h-3.5 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm4 0h2v2h-2V5zM7 9h2v2H7V9zm4 0h2v2h-2V9z" clipRule="evenodd" />
-                          </svg>
+                        <div className="flex items-center gap-1.5 font-medium text-on-background">
+                          <Building2 className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
                           <span>{report.buildingName}</span>
-                          <span className="text-outline">•</span>
-                          <span>Room {report.roomName}</span>
+                          <span className="text-on-surface-muted">·</span>
+                          <span className="tabular-nums">Room {report.roomName}</span>
                         </div>
                         {report.labType && (
-                          <span className="inline-block text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20 max-w-[220px] truncate">
+                          <span className="inline-block text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20 max-w-[220px] truncate">
                             {report.labType}
                           </span>
                         )}
@@ -518,19 +528,19 @@ export default function AllReportsPage() {
                     </td>
                     <td className="py-3.5 px-6">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-headline font-bold ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums ${
                           report.reportCount > 1
-                            ? 'bg-red-50 text-status-rejected border border-status-rejected/30'
-                            : 'bg-slate-100 text-slate-700'
+                            ? 'bg-red-50 text-status-rejected border border-status-rejected/25'
+                            : 'bg-surface-container text-on-surface-variant'
                         }`}
                       >
-                        {report.reportCount} {report.reportCount === 1 ? 'Report' : 'Reports'}
+                        {report.reportCount} {report.reportCount === 1 ? 'report' : 'reports'}
                       </span>
                     </td>
                     <td className="py-3.5 px-6">
                       <Badge status={report.status} />
                     </td>
-                    <td className="py-3.5 px-6 text-xs text-on-surface-variant whitespace-nowrap">
+                    <td className="py-3.5 px-6 text-xs font-mono tabular-nums text-on-surface-muted whitespace-nowrap">
                       {new Date(report.createdAt).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -541,12 +551,10 @@ export default function AllReportsPage() {
                       <Link
                         to={`/reports/${report.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-headline font-bold shadow-sm hover:bg-primary-container transition-all"
+                        className="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg bg-surface-container-lowest border border-on-background/15 text-on-background text-xs font-headline font-medium hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
                       >
-                        Manage
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                        </svg>
+                        <span>Manage</span>
+                        <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -557,9 +565,10 @@ export default function AllReportsPage() {
         </div>
 
         {/* Pagination Bar */}
-        <div className="px-6 py-4 border-t border-outline-variant/20 flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface-container-lowest">
-          <span className="text-xs font-sans text-on-surface-variant">
-            Showing <strong>{reports.length}</strong> of <strong>{pagination.totalReports}</strong> total reports
+        <div className="px-6 py-4 border-t border-on-background/10 flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface-container-lowest">
+          <span className="text-xs font-sans text-on-surface-variant tabular-nums">
+            Showing <strong className="font-medium text-on-background">{reports.length}</strong> of{' '}
+            <strong className="font-medium text-on-background">{pagination.totalReports}</strong> reports
           </span>
 
           <div className="flex items-center gap-2">
@@ -571,7 +580,7 @@ export default function AllReportsPage() {
             >
               Previous
             </Button>
-            <span className="text-xs font-headline font-semibold text-on-surface px-2">
+            <span className="text-xs font-mono tabular-nums text-on-surface-variant px-2">
               Page {pagination.page} of {pagination.totalPages || 1}
             </span>
             <Button
@@ -590,15 +599,15 @@ export default function AllReportsPage() {
       <Modal
         isOpen={Boolean(previewPhoto)}
         onClose={() => setPreviewPhoto(null)}
-        title="Evidence Photo"
+        title="Evidence photo"
         maxWidth="max-w-2xl"
       >
         {previewPhoto && (
           <div className="flex flex-col items-center">
             <img
               src={previewPhoto}
-              alt="Full Evidence"
-              className="max-h-[70vh] w-auto object-contain rounded-lg border border-outline-variant/30"
+              alt="Full evidence"
+              className="max-h-[70vh] w-auto object-contain rounded-xl border border-on-background/10"
             />
           </div>
         )}

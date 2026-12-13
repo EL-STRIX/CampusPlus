@@ -5,11 +5,12 @@
 :root {
   --primary: #004349;
   --primary-container: #0d5c63;
-  --surface: #f8fafa;
-  --background: #f8fafa;
-  --on-background: #191c1d;
+  --surface: #f6f8f8;
+  --background: #f6f8f8;
+  --on-background: #14191a;
   --font-headline: 'Hanken Grotesk', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -29,18 +30,55 @@ h6 {
   font-family: var(--font-headline);
 }
 
+@keyframes enterFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: enterFadeRise 220ms var(--ease-out-expo) both;
+}
+
+.animate-scaleUp {
+  animation: modalScaleIn 180ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeIn,
+  .animate-scaleUp {
+    animation: none;
+  }
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f0f3f3;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cbd5d6;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #94a3a5;
 }

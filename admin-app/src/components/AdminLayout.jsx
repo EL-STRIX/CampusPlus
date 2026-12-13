@@ -8,11 +8,11 @@ export default function AdminLayout() {
   const location = useLocation();
 
   const getPageTitle = (path) => {
-    if (path === '/') return 'Dashboard Overview';
-    if (path.startsWith('/reports/') && path !== '/reports/needs-review') return 'Report Details';
-    if (path.startsWith('/reports')) return 'All Reports';
-    if (path.startsWith('/needs-review')) return 'Needs Review Queue';
-    if (path.startsWith('/profile')) return 'Admin Profile';
+    if (path === '/') return 'Dashboard';
+    if (path.startsWith('/reports/') && path !== '/reports/needs-review') return 'Report details';
+    if (path.startsWith('/reports')) return 'All reports';
+    if (path.startsWith('/needs-review')) return 'Needs review';
+    if (path.startsWith('/profile')) return 'Admin profile';
     return 'CampusPlus Admin';
   };
 
@@ -24,7 +24,7 @@ export default function AdminLayout() {
           title={getPageTitle(location.pathname)}
           onMenuToggle={() => setMobileOpen(!mobileOpen)}
         />
-        <main className="flex-1 p-6 md:p-8 max-w-container-max w-full mx-auto">
+        <main className="flex-1 p-5 sm:p-6 md:p-8 max-w-container-max w-full mx-auto">
           <Outlet />
         </main>
       </div>

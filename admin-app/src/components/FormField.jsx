@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { AlertCircle, ChevronDown } from 'lucide-react';
 
 export function Input({
   label,
@@ -18,7 +19,7 @@ export function Input({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={id || name} className="text-xs font-headline font-semibold text-on-surface flex items-center justify-between">
+        <label htmlFor={id || name} className="text-xs font-headline font-medium text-on-background flex items-center justify-between">
           <span>
             {label}
             {required && <span className="text-error ml-1">*</span>}
@@ -34,19 +35,20 @@ export function Input({
         placeholder={placeholder}
         disabled={disabled}
         required={required}
-        className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans bg-surface-container-lowest transition-all duration-150 placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+        className={`w-full px-3.5 min-h-[42px] rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle transition-[border-color,box-shadow] duration-150 placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary/20 ${
           error
             ? 'border-error text-error focus:border-error focus:ring-error/20'
-            : 'border-outline-variant/60 focus:border-primary text-on-surface'
-        } disabled:bg-surface-container disabled:text-outline disabled:cursor-not-allowed`}
+            : 'border-on-background/15 hover:border-on-background/30 focus:border-primary text-on-background'
+        } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:cursor-not-allowed`}
         {...props}
       />
       {error ? (
-        <span className="text-xs text-error font-medium flex items-center gap-1 mt-0.5">
+        <span className="text-xs text-error font-medium flex items-center gap-1.5 mt-0.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
           {error}
         </span>
       ) : helperText ? (
-        <span className="text-xs text-on-surface-variant mt-0.5">{helperText}</span>
+        <span className="text-xs text-on-surface-muted mt-0.5">{helperText}</span>
       ) : null}
     </div>
   );
@@ -70,12 +72,12 @@ export function Select({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={id || name} className="text-xs font-headline font-semibold text-on-surface">
+        <label htmlFor={id || name} className="text-xs font-headline font-medium text-on-background">
           {label}
           {required && <span className="text-error ml-1">*</span>}
         </label>
       )}
-      <div className="relative">
+      <div className="relative group">
         <select
           id={id || name}
           name={name}
@@ -83,11 +85,11 @@ export function Select({
           onChange={onChange}
           disabled={disabled}
           required={required}
-          className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans bg-surface-container-lowest appearance-none transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+          className={`w-full pl-3.5 pr-10 min-h-[42px] rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle appearance-none cursor-pointer transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20 ${
             error
               ? 'border-error text-error focus:border-error focus:ring-error/20'
-              : 'border-outline-variant/60 focus:border-primary text-on-surface'
-          } disabled:bg-surface-container disabled:text-outline disabled:cursor-not-allowed`}
+              : 'border-on-background/15 hover:border-on-background/30 focus:border-primary text-on-background'
+          } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:cursor-not-allowed`}
           {...props}
         >
           {placeholder && (
@@ -101,18 +103,20 @@ export function Select({
             </option>
           ))}
         </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-on-surface-variant">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-          </svg>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-2 right-0 w-9 border-l border-on-background/10 flex items-center justify-center text-on-surface-muted group-hover:text-on-background transition-colors"
+        >
+          <ChevronDown className="w-4 h-4" strokeWidth={1.75} />
         </div>
       </div>
       {error ? (
-        <span className="text-xs text-error font-medium flex items-center gap-1 mt-0.5">
+        <span className="text-xs text-error font-medium flex items-center gap-1.5 mt-0.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
           {error}
         </span>
       ) : helperText ? (
-        <span className="text-xs text-on-surface-variant mt-0.5">{helperText}</span>
+        <span className="text-xs text-on-surface-muted mt-0.5">{helperText}</span>
       ) : null}
     </div>
   );
@@ -138,13 +142,13 @@ export function Textarea({
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <div className="flex justify-between items-center">
         {label && (
-          <label htmlFor={id || name} className="text-xs font-headline font-semibold text-on-surface">
+          <label htmlFor={id || name} className="text-xs font-headline font-medium text-on-background">
             {label}
             {required && <span className="text-error ml-1">*</span>}
           </label>
         )}
         {maxLength && (
-          <span className="text-[11px] text-on-surface-variant">
+          <span className="text-[11px] font-mono tabular-nums text-on-surface-muted">
             {typeof value === 'string' ? value.length : 0}/{maxLength}
           </span>
         )}
@@ -159,19 +163,20 @@ export function Textarea({
         maxLength={maxLength}
         disabled={disabled}
         required={required}
-        className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans bg-surface-container-lowest transition-all duration-150 placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y ${
+        className={`w-full px-3.5 py-2.5 rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle transition-[border-color,box-shadow] duration-150 placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y ${
           error
             ? 'border-error text-error focus:border-error focus:ring-error/20'
-            : 'border-outline-variant/60 focus:border-primary text-on-surface'
-        } disabled:bg-surface-container disabled:text-outline disabled:cursor-not-allowed`}
+            : 'border-on-background/15 hover:border-on-background/30 focus:border-primary text-on-background'
+        } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:cursor-not-allowed`}
         {...props}
       />
       {error ? (
-        <span className="text-xs text-error font-medium flex items-center gap-1 mt-0.5">
+        <span className="text-xs text-error font-medium flex items-center gap-1.5 mt-0.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
           {error}
         </span>
       ) : helperText ? (
-        <span className="text-xs text-on-surface-variant mt-0.5">{helperText}</span>
+        <span className="text-xs text-on-surface-muted mt-0.5">{helperText}</span>
       ) : null}
     </div>
   );
