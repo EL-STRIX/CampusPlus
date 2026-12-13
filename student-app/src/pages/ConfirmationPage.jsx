@@ -13,12 +13,6 @@ import {
 import Button from '../components/Button';
 import Card from '../components/Card';
 
-const CONFIRMATION_STAGES = [
-  { step: '01', label: 'Logged', sub: 'Queued now', active: true },
-  { step: '02', label: 'Technician', sub: 'Awaiting dispatch', active: false },
-  { step: '03', label: 'Resolved', sub: 'Verified fixed', active: false },
-];
-
 export default function ConfirmationPage() {
   const location = useLocation();
   const reportData = location.state || {};
@@ -48,7 +42,7 @@ export default function ConfirmationPage() {
             No recent submission found
           </h1>
           <p className="text-sm text-on-surface-variant leading-relaxed mb-7">
-            Submit a new fault report or enter an existing Ticket ID to check current repair progress.
+            Submit a new fault report or enter an existing Ticket ID to check current repair status.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
@@ -79,15 +73,10 @@ export default function ConfirmationPage() {
         <Card padding="none" className="overflow-hidden">
           {/* Top Confirmation Header */}
           <div className="p-6 sm:p-8 border-b border-on-background/10">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-status-resolved text-xs font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
-                <span>{isNewReport === false ? 'Linked to active ticket' : 'Submitted'}</span>
-              </span>
-              <span className="font-mono text-xs text-on-surface-muted hidden sm:inline">
-                Zero-login intake
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-status-resolved text-xs font-medium mb-4">
+              <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+              <span>{isNewReport === false ? 'Linked to active ticket' : 'Submitted'}</span>
+            </span>
 
             <h1 className="text-2xl sm:text-3xl font-headline font-semibold text-on-background tracking-tight mb-2">
               {isNewReport === false ? 'Report linked to active ticket' : 'Fault report submitted'}
@@ -138,40 +127,6 @@ export default function ConfirmationPage() {
                 </span>
               </div>
             )}
-          </div>
-
-          {/* Compact 3-Stage Queue Strip */}
-          <div className="px-6 py-5 sm:px-8 border-b border-on-background/10">
-            <div className="grid grid-cols-3 gap-3 sm:gap-4">
-              {CONFIRMATION_STAGES.map((stage) => (
-                <div key={stage.step} className="flex flex-col gap-1.5">
-                  <div
-                    className={`h-1 rounded-full ${
-                      stage.active ? 'bg-primary' : 'bg-surface-container-high'
-                    }`}
-                  />
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        stage.active ? 'text-primary font-medium' : 'text-on-surface-muted'
-                      }`}
-                    >
-                      {stage.step}
-                    </span>
-                    <span
-                      className={`text-xs font-headline font-semibold ${
-                        stage.active ? 'text-on-background' : 'text-on-surface-muted'
-                      }`}
-                    >
-                      {stage.label}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-on-surface-muted hidden sm:block">
-                    {stage.sub}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Footer Action Row */}
