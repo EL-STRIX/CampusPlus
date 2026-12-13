@@ -26,6 +26,7 @@ export default function CameraCapture({
   onPhotoCaptured,
   onPhotoRemoved,
   error,
+  hideHeader = false,
 }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -230,16 +231,18 @@ export default function CameraCapture({
   return (
     <div className="flex flex-col gap-3">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <label className="text-sm font-headline font-medium text-on-surface flex items-center gap-1">
-          <span>Live camera evidence photo</span>
-          <span className="text-error">*</span>
-        </label>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-on-surface-variant bg-surface-container-low border border-on-background/10 px-2.5 py-1 rounded-md w-fit">
-          <Video className="w-3.5 h-3.5 text-primary" strokeWidth={1.5} />
-          <span>Camera capture only</span>
-        </span>
-      </div>
+      {!hideHeader && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label className="text-sm font-headline font-medium text-on-surface flex items-center gap-1">
+            <span>Live camera evidence photo</span>
+            <span className="text-error">*</span>
+          </label>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-on-surface-variant bg-surface-container-low border border-on-background/10 px-2.5 py-1 rounded-md w-fit">
+            <Video className="w-3.5 h-3.5 text-primary" strokeWidth={1.5} />
+            <span>Camera capture only</span>
+          </span>
+        </div>
+      )}
 
       {/* STATE 1: PHOTO CAPTURED PREVIEW */}
       {photoPreview && !isCameraActive && (
@@ -446,10 +449,10 @@ export default function CameraCapture({
       {/* STATE 3: IDLE / NO PHOTO YET */}
       {!photoPreview && !isCameraActive && (
         <div
-          className={`w-full rounded-xl border transition-colors p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-surface-container-low ${
+          className={`w-full rounded-xl border border-dashed transition-colors p-6 sm:p-8 flex flex-col items-center justify-center text-center bg-surface-container-low/70 ${
             error
               ? 'border-error bg-error-container/30'
-              : 'border-on-background/15 hover:border-primary/40'
+              : 'border-on-background/20 hover:border-primary/45'
           }`}
         >
           <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">

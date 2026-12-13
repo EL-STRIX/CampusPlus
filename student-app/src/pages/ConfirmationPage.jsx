@@ -9,6 +9,7 @@ import {
   Home,
   Layers,
   AlertCircle,
+  Wrench,
 } from 'lucide-react';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -83,8 +84,8 @@ export default function ConfirmationPage() {
             </h1>
             <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed max-w-xl">
               {isNewReport === false
-                ? 'Another student already reported this equipment. Your report is attached so facilities staff see the combined demand.'
-                : 'Your maintenance request is logged with the campus technician desk. Keep your Ticket ID to follow repair progress.'}
+                ? 'Your report has been attached to the active maintenance ticket for this unit.'
+                : 'Your report is queued with campus maintenance. Save your Ticket ID to track repair progress.'}
             </p>
           </div>
 
@@ -123,10 +124,60 @@ export default function ConfirmationPage() {
               <div className="mt-4 pt-3.5 border-t border-on-background/10 flex items-center gap-2 text-xs font-medium text-primary">
                 <Layers className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="tabular-nums">
-                  {reportCount} reports logged for this fault — priority elevated
+                  {reportCount} reports logged for this unit — priority elevated
                 </span>
               </div>
             )}
+          </div>
+
+          {/* Compact Hero-Style Live Stage Strip */}
+          <div className="px-6 py-5 sm:px-8 border-b border-on-background/10">
+            <div className="hidden sm:grid sm:grid-cols-[1fr_32px_1fr_32px_1fr] items-center">
+              <div className="rounded-xl bg-primary text-on-primary px-3 py-2.5 flex items-center justify-between gap-2 shadow-subtle">
+                <span className="text-xs font-headline font-semibold">Logged</span>
+                <Check className="w-3.5 h-3.5 text-white shrink-0" strokeWidth={2.25} aria-hidden="true" />
+              </div>
+
+              <svg viewBox="0 0 32 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="12" x2="32" y2="12" stroke="rgba(20,25,26,0.14)" strokeWidth="1.5" />
+                <line
+                  x1="0"
+                  y1="12"
+                  x2="32"
+                  y2="12"
+                  stroke="#004349"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  className="diagram-trace"
+                />
+              </svg>
+
+              <div className="rounded-xl border border-on-background/10 bg-surface-container-low px-3 py-2.5 flex items-center justify-between gap-2 text-on-surface-muted">
+                <span className="text-xs font-headline font-medium text-on-surface-variant">In progress</span>
+                <Wrench className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              </div>
+
+              <svg viewBox="0 0 32 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" y1="12" x2="32" y2="12" stroke="rgba(20,25,26,0.14)" strokeWidth="1.5" />
+              </svg>
+
+              <div className="rounded-xl border border-on-background/10 bg-surface-container-low px-3 py-2.5 flex items-center justify-between gap-2 text-on-surface-muted">
+                <span className="text-xs font-headline font-medium text-on-surface-variant">Resolved</span>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="sm:hidden grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-primary text-on-primary py-2 px-2 text-xs font-headline font-semibold">
+                Logged
+              </div>
+              <div className="rounded-lg border border-on-background/10 bg-surface-container-low py-2 px-2 text-xs font-headline font-medium text-on-surface-variant">
+                In progress
+              </div>
+              <div className="rounded-lg border border-on-background/10 bg-surface-container-low py-2 px-2 text-xs font-headline font-medium text-on-surface-variant">
+                Resolved
+              </div>
+            </div>
           </div>
 
           {/* Footer Action Row */}

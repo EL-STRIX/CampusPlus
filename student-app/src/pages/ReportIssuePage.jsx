@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Video } from 'lucide-react';
 import { getDepartments, submitFaultReport } from '../api/reports';
 import { FALLBACK_DEPARTMENTS } from '../constants/referenceCatalog';
 import Button from '../components/Button';
@@ -625,89 +625,60 @@ export default function ReportIssuePage() {
     }
   };
 
-  const formSteps = [
-    { step: '01', href: '#section-photo', label: 'Equipment photo' },
-    { step: '02', href: '#section-student', label: 'Student & branch' },
-    { step: '03', href: '#section-location', label: 'Building & room' },
-    { step: '04', href: '#section-equipment', label: 'Equipment & tag' },
-  ];
-
   return (
-    <div className="pt-10 pb-16 px-gutter max-w-container-max mx-auto w-full flex-grow">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left Column: Title & Quick Section Guide */}
-        <aside className="lg:col-span-4 flex flex-col justify-start lg:sticky lg:top-24">
-          <span className="text-xs font-headline font-medium text-primary mb-2">
-            Service request
-          </span>
-          <h1 className="text-3xl font-headline font-semibold text-on-background mb-2.5 tracking-tight">
-            Report a fault
-          </h1>
-          <p className="text-sm font-sans text-on-surface-variant mb-6 leading-relaxed">
-            Log broken classroom or lab hardware in four steps. Matching reports merge automatically.
-          </p>
+    <div className="pt-10 pb-16 px-gutter max-w-3xl mx-auto w-full flex-grow">
+      {/* Page Header */}
+      <div className="mb-7">
+        <span className="text-xs font-headline font-medium text-primary block mb-2">
+          Service request
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-headline font-semibold text-on-background mb-2 tracking-tight">
+          Report a fault
+        </h1>
+        <p className="text-sm sm:text-base font-sans text-on-surface-variant leading-relaxed">
+          Log broken classroom or lab hardware in four quick steps. Zero login required.
+        </p>
+      </div>
 
-          <div className="bg-surface-container-lowest p-5 rounded-2xl border border-on-background/10 shadow-subtle flex flex-col gap-3.5">
-            <h2 className="font-headline font-semibold text-sm text-on-background">
-              Quick sections
-            </h2>
-
-            <nav aria-label="Form sections" className="flex flex-col gap-1">
-              {formSteps.map((item) => (
-                <a
-                  key={item.step}
-                  href={item.href}
-                  className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-surface-container-low transition-colors group"
-                >
-                  <span className="w-6 h-6 rounded-md bg-surface-container text-on-surface-variant group-hover:text-primary flex items-center justify-center shrink-0 font-mono text-[11px] font-medium transition-colors">
-                    {item.step}
-                  </span>
-                  <span className="text-xs font-sans text-on-surface-variant group-hover:text-on-background">
-                    {item.label}
-                  </span>
-                </a>
-              ))}
-            </nav>
-
-            <div className="pt-3 border-t border-on-background/10 flex items-center gap-2 text-xs text-on-surface-muted">
-              <ShieldCheck className="w-4 h-4 text-primary shrink-0" strokeWidth={1.75} />
-              <span>Zero login · Live camera required</span>
+      {/* Main Form Column */}
+      <div>
+        {submitError && (
+          <div className="mb-5 p-4 rounded-xl bg-error-container/40 border border-error/30 text-error text-sm font-sans flex items-start gap-3 animate-fadeIn">
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} />
+            <div>
+              <span className="font-headline font-semibold block mb-0.5">Submission error</span>
+              <span>{submitError}</span>
             </div>
           </div>
-        </aside>
+        )}
 
-        {/* Right Column: Structured Section Cards */}
-        <div className="lg:col-span-8">
-          {submitError && (
-            <div className="mb-5 p-4 rounded-xl bg-error-container/40 border border-error/30 text-error text-sm font-sans flex items-start gap-3 animate-fadeIn">
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.75} />
-              <div>
-                <span className="font-headline font-semibold block mb-0.5">Submission error</span>
-                <span>{submitError}</span>
-              </div>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-            {/* Section 01: Live Camera Evidence Photo */}
-            <section
-              id="section-photo"
-              className="scroll-mt-24 bg-surface-container-lowest p-5 sm:p-7 rounded-2xl border border-on-background/10 shadow-card"
-            >
-              <div className="flex items-center gap-2 mb-4">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+          {/* Section 01: Live Camera Evidence Photo */}
+          <section
+            id="section-photo"
+            className="bg-surface-container-lowest p-5 sm:p-7 rounded-2xl border border-on-background/10 shadow-card"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
                 <span className="font-mono text-xs text-primary font-medium tabular-nums">01</span>
                 <h2 className="text-base font-headline font-semibold text-on-background">
-                  Photo evidence
+                  Photo evidence <span className="text-error">*</span>
                 </h2>
               </div>
-              <CameraCapture
-                photoFile={photoFile}
-                photoPreview={photoPreview}
-                onPhotoCaptured={handlePhotoSelect}
-                onPhotoRemoved={handleRemovePhoto}
-                error={errors.photo}
-              />
-            </section>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-on-surface-variant bg-surface-container-low border border-on-background/10 px-2.5 py-1 rounded-md">
+                <Video className="w-3.5 h-3.5 text-primary" strokeWidth={1.5} aria-hidden="true" />
+                <span>Camera capture only</span>
+              </span>
+            </div>
+            <CameraCapture
+              photoFile={photoFile}
+              photoPreview={photoPreview}
+              onPhotoCaptured={handlePhotoSelect}
+              onPhotoRemoved={handleRemovePhoto}
+              error={errors.photo}
+              hideHeader
+            />
+          </section>
 
             {/* Section 02: Student Information & Academic Stream */}
             <section
@@ -1018,7 +989,6 @@ export default function ReportIssuePage() {
               </Button>
             </div>
           </form>
-        </div>
       </div>
     </div>
   );
