@@ -13,7 +13,6 @@ import {
   Zap,
 } from 'lucide-react';
 import Button from '../components/Button';
-import SectionWrapper from '../components/SectionWrapper';
 
 const WORKFLOW_STEPS = [
   {
@@ -455,40 +454,49 @@ export default function HomePage() {
       </section>
 
       {/* 3-Step Workflow */}
-      <SectionWrapper
-        eyebrow="How it works"
-        title="From fault photo to repair queue"
-        subtitle="Capture live evidence, record the room and asset tag, and follow progress with your Ticket ID"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {WORKFLOW_STEPS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="bg-surface-container-lowest p-6 rounded-2xl border border-on-background/10 shadow-subtle flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                    <Icon className="w-5 h-5" strokeWidth={1.5} />
+      <section className="py-12 md:py-16 px-gutter w-full">
+        <div className="max-w-container-max mx-auto">
+          <div className="mb-8 md:mb-10 max-w-3xl">
+            <span className="text-xs font-headline font-medium text-primary inline-block mb-2">
+              How it works
+            </span>
+            <h2 className="text-2xl md:text-3xl font-headline font-semibold text-on-surface mb-2.5 tracking-tight">
+              From fault photo to repair queue
+            </h2>
+            <p className="text-base font-sans text-on-surface-variant leading-relaxed">
+              Capture live evidence, record the room and asset tag, and follow progress with your Ticket ID
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {WORKFLOW_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="bg-surface-container-lowest p-6 rounded-2xl border border-on-background/10 shadow-subtle flex flex-col gap-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                      <Icon className="w-5 h-5" strokeWidth={1.5} />
+                    </div>
+                    <span className="font-mono text-xs font-medium text-outline tabular-nums">
+                      {item.step}
+                    </span>
                   </div>
-                  <span className="font-mono text-xs font-medium text-outline tabular-nums">
-                    {item.step}
-                  </span>
+                  <div>
+                    <h3 className="font-headline font-semibold text-lg text-on-surface mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm font-sans text-on-surface-variant leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-headline font-semibold text-lg text-on-surface mb-1.5">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm font-sans text-on-surface-variant leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </SectionWrapper>
+      </section>
 
       {/* Institutional Lab Context */}
       <section className="py-12 md:py-16 px-gutter bg-surface-container-low border-t border-on-background/10">

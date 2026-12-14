@@ -8,7 +8,6 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
-  Video,
   X,
 } from 'lucide-react';
 
@@ -26,7 +25,6 @@ export default function CameraCapture({
   onPhotoCaptured,
   onPhotoRemoved,
   error,
-  hideHeader = false,
 }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -245,20 +243,6 @@ export default function CameraCapture({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Header */}
-      {!hideHeader && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <label className="text-sm font-headline font-medium text-on-surface flex items-center gap-1">
-            <span>Live camera evidence photo</span>
-            <span className="text-error">*</span>
-          </label>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-on-surface-variant bg-surface-container-low border border-on-background/10 px-2.5 py-1 rounded-md w-fit">
-            <Video className="w-3.5 h-3.5 text-primary" strokeWidth={1.5} />
-            <span>Camera capture only</span>
-          </span>
-        </div>
-      )}
-
       {/* STATE 1: PHOTO CAPTURED PREVIEW */}
       {photoPreview && !isCameraActive && (
         <div className="relative rounded-xl border border-status-resolved/30 bg-surface-container-low p-4 sm:p-5 shadow-subtle">

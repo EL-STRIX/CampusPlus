@@ -21,20 +21,11 @@ export default function Button({
   const variantStyles = {
     primary:
       'bg-primary text-on-primary hover:bg-primary-container shadow-subtle',
-    secondary:
-      'bg-surface-container text-on-background hover:bg-surface-container-high border border-on-background/10',
     outline:
       'border border-on-background/20 bg-surface-container-lowest text-on-background hover:border-primary hover:text-primary hover:bg-surface-container-low',
-    surface:
-      'bg-surface-container-lowest text-primary shadow-subtle hover:bg-white border border-on-background/10',
-    ghost:
-      'text-on-surface-variant hover:text-primary hover:bg-primary/5',
-    danger:
-      'bg-status-rejected text-white hover:bg-red-800 shadow-subtle',
   };
 
   const sizeStyles = {
-    sm: 'text-xs px-3.5 min-h-[36px] rounded-lg gap-1.5',
     md: 'text-sm px-5 min-h-[44px] rounded-lg gap-2',
     lg: 'text-sm sm:text-base px-6 min-h-[48px] rounded-lg gap-2',
   };

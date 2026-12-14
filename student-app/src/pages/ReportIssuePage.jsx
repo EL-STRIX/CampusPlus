@@ -290,7 +290,6 @@ export default function ReportIssuePage() {
               onPhotoCaptured={handlePhotoSelect}
               onPhotoRemoved={handleRemovePhoto}
               error={errors.photo}
-              hideHeader
             />
           </section>
 
