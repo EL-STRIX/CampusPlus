@@ -1,5 +1,5 @@
 const express = require('express');
-const { submitReport, uploadPhoto, trackReport } = require('../controllers/reports.controller');
+const { submitReport, trackReport } = require('../controllers/reports.controller');
 const { upload } = require('../middleware/upload.middleware');
 const { reportSubmissionLimiter, generalLimiter } = require('../middleware/rateLimit.middleware');
 const { validate } = require('../middleware/validate.middleware');
@@ -21,8 +21,5 @@ router.post(
   validate(createReportSchema),
   submitReport
 );
-
-// POST /api/v1/uploads
-router.post('/uploads', upload.single('photo'), uploadPhoto);
 
 module.exports = router;

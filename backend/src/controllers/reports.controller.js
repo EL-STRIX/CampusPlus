@@ -88,36 +88,6 @@ async function submitReport(req, res, next) {
 }
 
 /**
- * Controller: Standalone Photo Upload
- * POST /api/v1/uploads
- */
-async function uploadPhoto(req, res, next) {
-  try {
-    if (req.fileValidationError) {
-      throw new AppError(req.fileValidationError, 400, 'INVALID_FILE_TYPE');
-    }
-
-    if (!req.file) {
-      throw new AppError('No photo file uploaded.', 400, 'VALIDATION_ERROR');
-    }
-
-    validateFile(req.file);
-    const uploadResult = await saveFile(req.file);
-
-    res.status(201).json({
-      success: true,
-      data: {
-        photoUrl: uploadResult.url,
-        filename: uploadResult.filename,
-      },
-      error: null,
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-/**
  * Controller: Track / Get Report by ID (Public)
  * GET /api/v1/reports/track/:id
  */
@@ -157,16 +127,19 @@ async function trackReport(req, res, next) {
       include: includeRelations,
     });
 
-    // 2. Try case-insensitive, prefix, or device tag match if exact match wasn't found
+    // 2. Try case-insensitive exact ID, tag match, or >=6-char ID prefix (newest first)
     if (!report) {
+      const orClauses = [
+        { id: { equals: cleanId, mode: 'insensitive' } },
+        { deviceNumber: { equals: cleanId, mode: 'insensitive' } },
+      ];
+      if (cleanId.length >= 6) {
+        orClauses.push({ id: { startsWith: cleanId, mode: 'insensitive' } });
+      }
+
       report = await prisma.report.findFirst({
-        where: {
-          OR: [
-            { id: { equals: cleanId, mode: 'insensitive' } },
-            { id: { startsWith: cleanId, mode: 'insensitive' } },
-            { deviceNumber: { equals: cleanId, mode: 'insensitive' } },
-          ],
-        },
+        where: { OR: orClauses },
+        orderBy: { createdAt: 'desc' },
         include: includeRelations,
       });
     }
@@ -233,6 +206,5 @@ async function trackReport(req, res, next) {
 
 module.exports = {
   submitReport,
-  uploadPhoto,
   trackReport,
 };

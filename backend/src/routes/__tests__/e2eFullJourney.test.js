@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const app = require('../../app');
 const prisma = require('../../config/db');
+const { deleteFile } = require('../../services/upload.service');
 
 describe('Full End-to-End System Journey (Phase 12 Verification)', () => {
   const testImagePath = path.join(__dirname, 'e2e-temp.jpg');
@@ -49,14 +50,20 @@ describe('Full End-to-End System Journey (Phase 12 Verification)', () => {
       fs.unlinkSync(testImagePath);
     }
     if (report1Id || report3Id) {
+      const targetIds = [report1Id, report3Id].filter(Boolean);
+      const createdReports = await prisma.report.findMany({
+        where: { id: { in: targetIds } },
+        select: { photoUrl: true },
+      });
+      await Promise.all(createdReports.map((r) => (r.photoUrl ? deleteFile(r.photoUrl) : null)));
       await prisma.reportStatusHistory.deleteMany({
-        where: { reportId: { in: [report1Id, report3Id].filter(Boolean) } },
+        where: { reportId: { in: targetIds } },
       });
       await prisma.reportReporter.deleteMany({
-        where: { reportId: { in: [report1Id, report3Id].filter(Boolean) } },
+        where: { reportId: { in: targetIds } },
       });
       await prisma.report.deleteMany({
-        where: { id: { in: [report1Id, report3Id].filter(Boolean) } },
+        where: { id: { in: targetIds } },
       });
     }
     await prisma.$disconnect();

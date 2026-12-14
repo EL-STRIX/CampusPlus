@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const app = require('../../app');
 const prisma = require('../../config/db');
+const { deleteFile } = require('../../services/upload.service');
 
 describe('Edge Cases & Security Hardening (PRD §9 & Architecture §9)', () => {
   let authToken;
@@ -60,8 +61,9 @@ describe('Edge Cases & Security Hardening (PRD §9 & Architecture §9)', () => {
       const roomIds = [testRoomId, otherRoomId].filter(Boolean);
       const reportsToDelete = await prisma.report.findMany({
         where: { roomId: { in: roomIds } },
-        select: { id: true },
+        select: { id: true, photoUrl: true },
       });
+      await Promise.all(reportsToDelete.map((r) => (r.photoUrl ? deleteFile(r.photoUrl) : null)));
       const reportIds = reportsToDelete.map((r) => r.id);
       if (reportIds.length > 0) {
         await prisma.reportReporter.deleteMany({ where: { reportId: { in: reportIds } } });
@@ -178,6 +180,7 @@ describe('Edge Cases & Security Hardening (PRD §9 & Architecture §9)', () => {
     expect(saved.reporters[0].notes).toBe(xssNotes);
 
     // Cleanup
+    if (saved?.photoUrl) await deleteFile(saved.photoUrl);
     await prisma.reportReporter.deleteMany({ where: { reportId: res.body.data.reportId } });
     await prisma.report.delete({ where: { id: res.body.data.reportId } });
   });

@@ -1,5 +1,31 @@
 const prisma = require('../config/db');
+const env = require('../config/env');
 const { AppError } = require('../middleware/error.middleware');
+
+function getStartOfDayInTimeZone(timeZone) {
+  const now = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const partValue = (type) => parts.find((p) => p.type === type)?.value;
+    const utcMidnight = Date.UTC(
+      Number(partValue('year')),
+      Number(partValue('month')) - 1,
+      Number(partValue('day'))
+    );
+    const tzClock = new Date(now.toLocaleString('en-US', { timeZone }));
+    const utcClock = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return new Date(utcMidnight - (tzClock.getTime() - utcClock.getTime()));
+  } catch {
+    const fallback = new Date(now);
+    fallback.setHours(0, 0, 0, 0);
+    return fallback;
+  }
+}
 
 /**
  * Controller: Get Reports List with Filtering, Searching, Sorting, and Pagination
@@ -369,51 +395,56 @@ async function getNeedsReview(req, res, next) {
       },
     });
 
-    // Fetch suggested matches details for each flagged report
-    const reportsWithMatches = await Promise.all(
-      flaggedReports.map(async (r) => {
-        let suggestedMatches = [];
-        if (r.suggestedMatchIds && r.suggestedMatchIds.length > 0) {
-          suggestedMatches = await prisma.report.findMany({
-            where: {
-              id: { in: r.suggestedMatchIds },
-              mergedInto: null,
-            },
-            include: {
-              building: { select: { name: true } },
-              room: { select: { name: true } },
-            },
-          });
-        }
+    // Batch-fetch all candidate matches in a single query to avoid N+1 lookups
+    const allMatchIds = [...new Set(flaggedReports.flatMap((r) => r.suggestedMatchIds || []))];
+    const matchById = new Map();
 
-        return {
-          id: r.id,
-          deviceType: r.deviceType,
-          deviceNumber: r.deviceNumber,
-          deviceNumberVisible: r.deviceNumberVisible,
-          labType: r.labType,
-          photoUrl: r.photoUrl,
-          buildingName: r.buildingName || (r.building ? r.building.name : 'Unknown Building'),
-          roomName: r.roomName || (r.room ? r.room.name : 'Unknown Room'),
-          reportCount: r.reportCount,
-          status: r.status,
-          createdAt: r.createdAt,
-          reporters: r.reporters,
-          suggestedMatches: suggestedMatches.map((m) => ({
-            id: m.id,
-            deviceType: m.deviceType,
-            deviceNumber: m.deviceNumber,
-            labType: m.labType,
-            photoUrl: m.photoUrl,
-            buildingName: m.buildingName || (m.building ? m.building.name : 'Unknown Building'),
-            roomName: m.roomName || (m.room ? m.room.name : 'Unknown Room'),
-            reportCount: m.reportCount,
-            status: m.status,
-            createdAt: m.createdAt,
-          })),
-        };
-      })
-    );
+    if (allMatchIds.length > 0) {
+      const candidateRows = await prisma.report.findMany({
+        where: {
+          id: { in: allMatchIds },
+          mergedInto: null,
+        },
+        include: {
+          building: { select: { name: true } },
+          room: { select: { name: true } },
+        },
+      });
+      candidateRows.forEach((m) => matchById.set(m.id, m));
+    }
+
+    const reportsWithMatches = flaggedReports.map((r) => {
+      const suggestedMatches = (r.suggestedMatchIds || [])
+        .map((matchId) => matchById.get(matchId))
+        .filter(Boolean);
+
+      return {
+        id: r.id,
+        deviceType: r.deviceType,
+        deviceNumber: r.deviceNumber,
+        deviceNumberVisible: r.deviceNumberVisible,
+        labType: r.labType,
+        photoUrl: r.photoUrl,
+        buildingName: r.buildingName || (r.building ? r.building.name : 'Unknown Building'),
+        roomName: r.roomName || (r.room ? r.room.name : 'Unknown Room'),
+        reportCount: r.reportCount,
+        status: r.status,
+        createdAt: r.createdAt,
+        reporters: r.reporters,
+        suggestedMatches: suggestedMatches.map((m) => ({
+          id: m.id,
+          deviceType: m.deviceType,
+          deviceNumber: m.deviceNumber,
+          labType: m.labType,
+          photoUrl: m.photoUrl,
+          buildingName: m.buildingName || (m.building ? m.building.name : 'Unknown Building'),
+          roomName: m.roomName || (m.room ? m.room.name : 'Unknown Room'),
+          reportCount: m.reportCount,
+          status: m.status,
+          createdAt: m.createdAt,
+        })),
+      };
+    });
 
     res.status(200).json({
       success: true,
@@ -550,8 +581,7 @@ async function keepSeparate(req, res, next) {
  */
 async function getDashboardSummary(_req, res, next) {
   try {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    const startOfToday = getStartOfDayInTimeZone(env.CAMPUS_TIMEZONE);
 
     const [openCount, inProgressCount, resolvedCount, rejectedCount, needsReviewCount, todayCount] =
       await Promise.all([

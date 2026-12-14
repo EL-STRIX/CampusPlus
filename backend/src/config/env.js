@@ -21,7 +21,7 @@ const env = {
   CORS_ALLOWED_ORIGINS: (process.env.CORS_ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:5174')
     .split(',')
     .map((origin) => origin.trim()),
-  SENTRY_DSN: process.env.SENTRY_DSN || '',
+  CAMPUS_TIMEZONE: process.env.CAMPUS_TIMEZONE || 'Asia/Kolkata',
 };
 
 module.exports = env;

@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const app = require('../../app');
 const prisma = require('../../config/db');
+const { deleteFile } = require('../../services/upload.service');
 
 describe('Public API Endpoints', () => {
   let testBuildingId;
@@ -93,7 +94,12 @@ describe('Public API Endpoints', () => {
     expect(res.body.data.isNewReport).toBe(true);
     expect(res.body.data.reportCount).toBe(1);
 
-    // Clean up created test report
+    // Clean up created test report & photo
+    const created = await prisma.report.findUnique({
+      where: { id: res.body.data.reportId },
+      select: { photoUrl: true },
+    });
+    if (created?.photoUrl) await deleteFile(created.photoUrl);
     await prisma.reportReporter.deleteMany({ where: { reportId: res.body.data.reportId } });
     await prisma.report.delete({ where: { id: res.body.data.reportId } });
   });
@@ -150,6 +156,11 @@ describe('Public API Endpoints', () => {
     expect(res.body.data.isPossibleDuplicate).toBe(true);
 
     // Clean up
+    const created = await prisma.report.findUnique({
+      where: { id: res.body.data.reportId },
+      select: { photoUrl: true },
+    });
+    if (created?.photoUrl) await deleteFile(created.photoUrl);
     await prisma.reportReporter.deleteMany({ where: { reportId: res.body.data.reportId } });
     await prisma.report.delete({ where: { id: res.body.data.reportId } });
   });
@@ -184,6 +195,11 @@ describe('Public API Endpoints', () => {
     expect(Array.isArray(trackRes.body.data.statusHistory)).toBe(true);
 
     // Clean up
+    const created = await prisma.report.findUnique({
+      where: { id: reportId },
+      select: { photoUrl: true },
+    });
+    if (created?.photoUrl) await deleteFile(created.photoUrl);
     await prisma.reportReporter.deleteMany({ where: { reportId } });
     await prisma.report.delete({ where: { id: reportId } });
   });
@@ -194,5 +210,37 @@ describe('Public API Endpoints', () => {
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  test('GET /api/v1/reports/track/:id rejects short <6-char UUID prefixes instead of matching arbitrary tickets', async () => {
+    const createRes = await request(app)
+      .post('/api/v1/reports')
+      .field('studentCode', '22CSE999')
+      .field('department', testDeptName)
+      .field('stream', testStreamName)
+      .field('buildingId', testBuildingId)
+      .field('roomId', testRoomId)
+      .field('deviceType', 'monitor')
+      .field('deviceNumber', `MON-PFX-${Date.now()}`)
+      .field('deviceNumberVisible', 'true')
+      .attach('photo', tempTestImagePath);
+
+    expect(createRes.status).toBe(201);
+    const reportId = createRes.body.data.reportId;
+
+    const shortRes = await request(app).get(`/api/v1/reports/track/${reportId.slice(0, 2)}`);
+    expect(shortRes.status).toBe(404);
+
+    const longPrefixRes = await request(app).get(`/api/v1/reports/track/${reportId.slice(0, 8)}`);
+    expect(longPrefixRes.status).toBe(200);
+    expect(longPrefixRes.body.data.id).toBe(reportId);
+
+    const created = await prisma.report.findUnique({
+      where: { id: reportId },
+      select: { photoUrl: true },
+    });
+    if (created?.photoUrl) await deleteFile(created.photoUrl);
+    await prisma.reportReporter.deleteMany({ where: { reportId } });
+    await prisma.report.delete({ where: { id: reportId } });
   });
 });

@@ -1,21 +1,5 @@
 const { z } = require('zod');
 
-const DEVICE_TYPES = [
-  'fan',
-  'light',
-  'ac',
-  'projector',
-  'monitor',
-  'keyboard',
-  'mouse',
-  'cpu',
-  'ups',
-  'ethernet_cable',
-  'hdmi_cable',
-  'other_cable',
-  'other',
-];
-
 const createReportSchema = z
   .object({
     studentCode: z
@@ -94,6 +78,5 @@ const createReportSchema = z
   );
 
 module.exports = {
-  DEVICE_TYPES,
   createReportSchema,
 };
