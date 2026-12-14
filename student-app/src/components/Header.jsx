@@ -6,8 +6,8 @@ import Button from './Button';
 function BrandMark() {
   return (
     <svg
-      width="24"
-      height="24"
+      width="28"
+      height="28"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -17,7 +17,7 @@ function BrandMark() {
       <path
         d="M12 7v10M7 12h10"
         stroke="#ffffff"
-        strokeWidth="2"
+        strokeWidth="2.1"
         strokeLinecap="round"
       />
     </svg>
@@ -45,7 +45,7 @@ export default function Header() {
       <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
         <Link
           to="/"
-          className="flex items-center gap-2.5 font-headline text-xl font-semibold tracking-tight text-on-background hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg py-1"
+          className="flex items-center gap-2.5 font-headline text-[21px] font-semibold tracking-tight text-on-background hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg py-1"
         >
           <BrandMark />
           <span>CampusPlus</span>

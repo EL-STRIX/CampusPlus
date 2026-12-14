@@ -411,7 +411,7 @@ export default function TrackReportPage() {
           Track report status
         </h1>
         <p className="text-sm sm:text-base text-on-surface-variant leading-relaxed">
-          Enter your Ticket ID to check current maintenance progress and technician notes.
+          Enter your Ticket ID to check current repair status and technician notes
         </p>
       </div>
 

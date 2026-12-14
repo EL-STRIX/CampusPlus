@@ -636,7 +636,7 @@ export default function ReportIssuePage() {
           Report a fault
         </h1>
         <p className="text-sm sm:text-base font-sans text-on-surface-variant leading-relaxed">
-          Log broken classroom or lab hardware in four quick steps. Zero login required.
+          Log broken classroom or lab hardware in four steps without signing in
         </p>
       </div>
 

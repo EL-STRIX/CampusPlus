@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import ScrollToTop from './components/ScrollToTop';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -10,10 +11,29 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
+function RouteTitleSync() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    let pageTitle = 'Page not found · CampusPlus';
+    if (pathname === '/') pageTitle = 'CampusPlus · Lab Fault Reporting';
+    else if (pathname === '/report') pageTitle = 'Report fault · CampusPlus';
+    else if (pathname === '/confirmation') pageTitle = 'Ticket submitted · CampusPlus';
+    else if (pathname.startsWith('/track')) pageTitle = 'Track status · CampusPlus';
+    else if (pathname === '/privacy') pageTitle = 'Privacy policy · CampusPlus';
+    else if (pathname === '/terms') pageTitle = 'Terms · CampusPlus';
+
+    document.title = pageTitle;
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <RouteTitleSync />
       <div className="min-h-screen flex flex-col bg-background text-on-background">
         <Header />
         <main className="flex-grow flex flex-col">

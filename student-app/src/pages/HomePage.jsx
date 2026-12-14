@@ -19,23 +19,23 @@ const WORKFLOW_STEPS = [
   {
     step: '01',
     icon: Camera,
-    title: 'Snap live evidence',
+    title: 'Capture live evidence',
     description:
-      'Capture a quick live photo of the faulty device so technicians know the exact condition before arriving.',
+      'Capture a live photo of the faulty device so technicians know its condition before arriving.',
   },
   {
     step: '02',
     icon: MapPin,
-    title: 'Pinpoint location & tag',
+    title: 'Select room & asset tag',
     description:
       'Choose your department, building, and room. Include the asset sticker number or mark it missing.',
   },
   {
     step: '03',
     icon: Layers,
-    title: 'Auto-prioritized repair',
+    title: 'Merge duplicate reports',
     description:
-      'Multiple reports on the same tagged unit merge automatically to raise priority instead of creating clutter.',
+      'Repeated reports on the same tagged unit merge automatically to raise priority without ticket clutter.',
   },
 ];
 
@@ -431,7 +431,7 @@ export default function HomePage() {
             </span>
 
             <h1 className="text-headline-xl-mobile sm:text-headline-xl font-headline font-semibold text-on-background mb-5 max-w-2xl">
-              Broken lab equipment? Get it fixed fast.
+              Report broken lab and classroom equipment
             </h1>
 
             <p className="text-base sm:text-lg font-sans text-on-surface-variant mb-8 max-w-xl leading-relaxed">
@@ -457,8 +457,8 @@ export default function HomePage() {
       {/* 3-Step Workflow */}
       <SectionWrapper
         eyebrow="How it works"
-        title="Three steps from fault to fix"
-        subtitle="Built around zero friction: capture live evidence, pinpoint the room, and track repair progress with your ticket ID."
+        title="From fault photo to repair queue"
+        subtitle="Capture live evidence, record the room and asset tag, and follow progress with your Ticket ID"
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {WORKFLOW_STEPS.map((item) => {
