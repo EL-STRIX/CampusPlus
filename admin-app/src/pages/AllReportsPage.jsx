@@ -3,7 +3,6 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Search,
   X,
-  ChevronDown,
   ChevronRight,
   Loader2,
   Maximize2,
@@ -13,6 +12,7 @@ import Badge from '../components/Badge';
 import Card from '../components/Card';
 import Modal from '../components/Modal';
 import Button from '../components/Button';
+import { Select } from '../components/FormField';
 
 // Base facility & electrical hardware common across all campus labs
 const COMMON_LAB_FACILITIES = [
@@ -108,10 +108,39 @@ export default function AllReportsPage() {
   // Local Search Input
   const [searchInput, setSearchInput] = useState(searchParam);
 
-  // Available equipment options
-  const availableEquipment = useMemo(() => {
-    return [...COMMON_LAB_FACILITIES, ...ALL_DEVICES_LIST];
-  }, []);
+  const sortOptions = useMemo(() => ([
+    { value: 'status_workflow_asc', label: 'Sort: Open first' },
+    { value: 'createdAt_desc', label: 'Sort: Newest first' },
+    { value: 'createdAt_asc', label: 'Sort: Oldest first' },
+    { value: 'reportCount_desc', label: 'Sort: Most reported' },
+  ]), []);
+
+  const statusOptions = useMemo(() => ([
+    { value: '', label: 'All statuses' },
+    { value: 'open', label: 'Open' },
+    { value: 'in_progress', label: 'In progress' },
+    { value: 'resolved', label: 'Resolved' },
+    { value: 'rejected', label: 'Rejected' },
+  ]), []);
+
+  const departmentOptions = useMemo(() => ([
+    { value: '', label: 'All departments' },
+    ...departments.map((d) => ({ value: d.name, label: d.name })),
+  ]), [departments]);
+
+  const buildingOptions = useMemo(() => ([
+    { value: '', label: 'All buildings' },
+    ...buildings.map((b) => ({ value: String(b.id), label: b.name })),
+  ]), [buildings]);
+
+  const equipmentGroups = useMemo(() => ([
+    { label: 'Common Lab Facilities', options: COMMON_LAB_FACILITIES },
+    { label: 'Specialized Lab Equipment', options: ALL_DEVICES_LIST },
+  ]), []);
+
+  const equipmentResetOption = useMemo(() => ([
+    { value: '', label: 'All equipment' },
+  ]), []);
 
   const apiBase = import.meta.env.VITE_API_BASE_URL
     ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
@@ -273,8 +302,9 @@ export default function AllReportsPage() {
           </form>
 
           {/* Sort Dropdown */}
-          <div className="relative shrink-0 md:w-64 group">
-            <select
+          <div className="shrink-0 md:w-64">
+            <Select
+              id="sortReports"
               value={`${sortByParam}_${sortOrderParam}`}
               onChange={(e) => {
                 const [sb, so] = e.target.value.split('_');
@@ -284,18 +314,8 @@ export default function AllReportsPage() {
                 next.set('page', '1');
                 setSearchParams(next);
               }}
-              aria-label="Sort reports"
-              className="w-full appearance-none text-sm font-headline font-medium pl-3.5 pr-10 min-h-[44px] rounded-lg border border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] cursor-pointer"
-            >
-              <option value="status_workflow_asc">Sort: Open first</option>
-              <option value="createdAt_desc">Sort: Newest first</option>
-              <option value="createdAt_asc">Sort: Oldest first</option>
-              <option value="reportCount_desc">Sort: Most reported</option>
-            </select>
-            <ChevronDown
-              className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"
-              strokeWidth={1.6}
-              aria-hidden="true"
+              options={sortOptions}
+              triggerClassName="min-h-[44px] font-headline font-medium"
             />
           </div>
         </div>
@@ -303,127 +323,45 @@ export default function AllReportsPage() {
         {/* 4 Structured Filter Dropdowns */}
         <div className="pt-4 border-t border-on-background/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* 1. Status Filter */}
-          <div className="space-y-1.5">
-            <label htmlFor="filterStatus" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
-              Status
-            </label>
-            <div className="relative group">
-              <select
-                id="filterStatus"
-                value={statusParam}
-                onChange={(e) => updateFilter('status', e.target.value)}
-                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                  statusParam
-                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
-                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                }`}
-              >
-                <option value="">All statuses</option>
-                <option value="open">Open</option>
-                <option value="in_progress">In progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="rejected">Rejected</option>
-              </select>
-              <ChevronDown
-                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-            </div>
-          </div>
+          <Select
+            id="filterStatus"
+            label="Status"
+            value={statusParam}
+            onChange={(e) => updateFilter('status', e.target.value)}
+            options={statusOptions}
+            activeHighlight={Boolean(statusParam)}
+          />
 
           {/* 2. Department Filter */}
-          <div className="space-y-1.5">
-            <label htmlFor="filterDepartment" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
-              Department
-            </label>
-            <div className="relative group">
-              <select
-                id="filterDepartment"
-                value={departmentParam}
-                onChange={(e) => updateFilter('department', e.target.value)}
-                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border truncate transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                  departmentParam
-                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
-                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                }`}
-              >
-                <option value="">All departments</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.name}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-            </div>
-          </div>
+          <Select
+            id="filterDepartment"
+            label="Department"
+            value={departmentParam}
+            onChange={(e) => updateFilter('department', e.target.value)}
+            options={departmentOptions}
+            activeHighlight={Boolean(departmentParam)}
+          />
 
           {/* 3. Campus Building Filter */}
-          <div className="space-y-1.5">
-            <label htmlFor="filterBuilding" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
-              Building
-            </label>
-            <div className="relative group">
-              <select
-                id="filterBuilding"
-                value={buildingParam}
-                onChange={(e) => updateFilter('buildingId', e.target.value)}
-                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border truncate transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                  buildingParam
-                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
-                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                }`}
-              >
-                <option value="">All buildings</option>
-                {buildings.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-            </div>
-          </div>
+          <Select
+            id="filterBuilding"
+            label="Building"
+            value={buildingParam}
+            onChange={(e) => updateFilter('buildingId', e.target.value)}
+            options={buildingOptions}
+            activeHighlight={Boolean(buildingParam)}
+          />
 
           {/* 4. Equipment Filter */}
-          <div className="space-y-1.5">
-            <label htmlFor="filterEquipment" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
-              Equipment
-            </label>
-            <div className="relative group">
-              <select
-                id="filterEquipment"
-                value={deviceTypeParam}
-                onChange={(e) => updateFilter('deviceType', e.target.value)}
-                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border truncate transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                  deviceTypeParam
-                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
-                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                }`}
-              >
-                <option value="">All equipment</option>
-                {availableEquipment.map((dt) => (
-                  <option key={dt.value} value={dt.value}>
-                    {dt.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-            </div>
-          </div>
+          <Select
+            id="filterEquipment"
+            label="Equipment"
+            value={deviceTypeParam}
+            onChange={(e) => updateFilter('deviceType', e.target.value)}
+            options={equipmentResetOption}
+            groups={equipmentGroups}
+            activeHighlight={Boolean(deviceTypeParam)}
+          />
         </div>
       </div>
 

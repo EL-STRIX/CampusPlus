@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  ChevronDown,
   Loader2,
   MapPin,
   Maximize2,
@@ -18,7 +17,7 @@ import Badge from '../components/Badge';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Modal from '../components/Modal';
-import { Textarea } from '../components/FormField';
+import { Select, Textarea } from '../components/FormField';
 
 export default function ReportDetailPage() {
   const { id } = useParams();
@@ -411,7 +410,7 @@ export default function ReportDetailPage() {
 
         {/* Right: Info & Status Workflow */}
         <div className="md:col-span-7 flex flex-col gap-5">
-          <Card title="Equipment & location">
+          <Card title="Equipment & location" className="!overflow-visible">
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
               <div>
                 <dt className="text-[13px] font-medium text-on-surface-muted mb-1">
@@ -470,23 +469,19 @@ export default function ReportDetailPage() {
                 Update status
               </label>
               <div className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-grow">
-                  <select
-                    id="statusSelect"
-                    value={newStatus}
-                    onChange={(e) => setNewStatus(e.target.value)}
-                    className="w-full min-h-[44px] appearance-none text-[15px] font-sans pl-3.5 pr-10 py-2 rounded-lg border border-on-background/15 bg-surface-container-low text-on-background hover:border-on-background/30 focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors"
-                  >
-                    <option value="open">Open — Awaiting dispatch</option>
-                    <option value="in_progress">In progress — Under repair</option>
-                    <option value="resolved">Resolved — Repaired</option>
-                    <option value="rejected">Rejected — Closed / unactionable</option>
-                  </select>
-                  <ChevronDown
-                    className="w-4 h-4 text-on-surface-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-                    strokeWidth={1.6}
-                  />
-                </div>
+                <Select
+                  id="statusSelect"
+                  value={newStatus}
+                  onChange={(e) => setNewStatus(e.target.value)}
+                  options={[
+                    { value: 'open', label: 'Open — Awaiting dispatch' },
+                    { value: 'in_progress', label: 'In progress — Under repair' },
+                    { value: 'resolved', label: 'Resolved — Repaired' },
+                    { value: 'rejected', label: 'Rejected — Closed / unactionable' },
+                  ]}
+                  className="flex-grow"
+                  triggerClassName="min-h-[44px] text-[15px] bg-surface-container-low"
+                />
                 <Button
                   type="submit"
                   variant="primary"
