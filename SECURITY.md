@@ -1,59 +1,46 @@
 # Security Policy
 
-The **CampusPlus** team takes the security of our application, infrastructure, and user data seriously. This document details our supported versions, vulnerability reporting process, and built-in security defense mechanisms.
+**CampusPlus** is an open-source personal project licensed under GPLv3. Security issues are handled on a best-effort basis alongside codebase maintenance.
 
 ---
 
-## 🛡 Supported Versions
+## Supported Version
 
-Security patches and updates are actively maintained for the following versions:
-
-| Version | Supported | Status |
-|---|---|---|
-| `1.x.x` (Current Main) | :white_check_mark: | Active Security & Bug Fixes |
-| `< 1.0.0` | :x: | Deprecated / Unsupported |
+| Version | Status |
+|---|---|
+| `main` (current source) | Maintained on a best-effort basis |
 
 ---
 
-## 🚨 Reporting a Vulnerability
+## Reporting a Vulnerability
 
-If you discover a security vulnerability within CampusPlus, please **do not open a public GitHub issue**. Doing so endangers active production instances. Instead, follow our responsible disclosure process:
+If you spot a security issue in CampusPlus, please avoid posting exploit details in a public issue:
 
-1. **Email Disclosure:** Send details to the project maintainers at `security@campusplus.local` (or create a private GitHub Security Advisory).
-2. **Include in Report:**
-   - Detailed description of the vulnerability.
-   - Steps to reproduce the issue (proof-of-concept script, request payloads, or screenshots).
-   - Potential impact of the vulnerability.
-   - Any suggested remediations or patches.
-3. **Response SLA:**
-   - **Initial Response:** Within 48 hours acknowledging receipt.
-   - **Status Update & Assessment:** Within 5 business days.
-   - **Patch Release:** As promptly as possible depending on severity.
+1. Use **GitHub Security Advisories** (**Security -> Advisories -> Report a vulnerability** in the repository, if enabled), or open a brief issue asking how to share details privately without including exploit payloads or secrets.
+2. Include a clear description of the affected route or component, reproduction steps, and potential impact.
 
 ---
 
-## 🔒 Security Architecture & Controls
+## Implemented Security Controls
 
-CampusPlus implements defense-in-depth measures across all architectural layers:
+### 1. Authentication & Passwords
+- **Stateless JWT Auth:** Protected `/api/v1/admin/*` endpoints verify `Authorization: Bearer <token>` signatures (`HS256`, default `8h` expiry via `JWT_EXPIRY`).
+- **Production Secret Guard:** Server startup throws immediately if `NODE_ENV=production` and `JWT_SECRET` is missing or left set to the development fallback.
+- **Password Hashing:** Admin credentials in `admins` are hashed with **`bcrypt`** using cost factor `12`. Failed logins return generic invalid-credential messages to prevent username enumeration.
 
-### 1. Authentication & Session Management
-- **Stateless JWT Tokens:** Admin authorization uses cryptographically signed JSON Web Tokens (`HS256`) with a strict expiration window.
-- **Password Hashing:** Passwords are never stored in plaintext. They are hashed using **`bcrypt`** with 10 salt rounds before database persistence.
+### 2. Rate Limiting
+- **General Public Routes:** `100` requests per `15` minutes per IP (`generalLimiter`).
+- **Report Submissions:** Configurable via `RATE_LIMIT_MAX_REQUESTS` (default `10`) per `RATE_LIMIT_WINDOW_MINUTES` (default `60`) per IP (`reportSubmissionLimiter`).
+- **Admin Login:** `15` failed attempts per `15` minutes per IP (`authLoginLimiter`, `skipSuccessfulRequests: true`).
 
-### 2. Request Throttling & DDoS Protection
-- **Rate Limiting:** `express-rate-limit` enforces rate ceilings on API endpoints (including report submissions and login attempts) to prevent brute-force attacks and denial-of-service attempts.
+### 3. HTTP Headers & CORS
+- **Helmet:** Configures HTTP security headers with `crossOriginResourcePolicy: { policy: 'cross-origin' }` so uploaded evidence images load across frontend origins.
+- **CORS Allow-List:** Non-development environments enforce explicit origin matching against `CORS_ALLOWED_ORIGINS`.
 
-### 3. HTTP Security Headers
-- **Helmet Middleware:** Standard HTTP headers are hardened using `helmet` to protect against Cross-Site Scripting (XSS), Clickjacking (`X-Frame-Options`), MIME-type sniffing, and Cross-Origin resource leaks.
+### 4. Input Validation & Database Access
+- **Zod Schemas:** Request bodies and payloads are validated before reaching controllers (`validate` middleware).
+- **Parameterized Queries:** Database access uses Prisma ORM query builders rather than string-concatenated SQL. JSON/URL-encoded request bodies are capped at `1mb`.
 
-### 4. Input Sanitization & Type Safety
-- **Zod Validation:** All incoming request bodies and query parameters are strictly validated against strongly-typed Zod schemas before reaching business logic.
-- **SQL Injection Prevention:** Database interactions are mediated exclusively through **Prisma ORM**, which utilizes parameterized queries under the hood to prevent SQL injection vulnerabilities.
-
-### 5. Secure File Uploads
-- **MIME Type Whitelisting:** Multer enforces strict allowed MIME types (`image/jpeg`, `image/png`, `image/webp`).
-- **File Size Limits:** File size is capped at 5MB per upload.
-- **Storage Isolation:** Uploaded files are stored in a dedicated, isolated directory with sanitized UUID-generated filenames to prevent path traversal exploits.
-
-### 6. Cross-Origin Resource Sharing (CORS)
-- **Origin Whitelisting:** Production backend instances only accept cross-origin requests from explicitly declared frontend origins configured via `CORS_ORIGIN`.
+### 5. File Upload Safety
+- **Memory Buffer & Strict Filtering:** Multer uses `memoryStorage` capped at `1` file per submission and `MAX_UPLOAD_SIZE_MB` (default `5` MB), allowing only `image/jpeg`, `image/png`, and `image/webp` MIME types and matching extensions.
+- **Post-Validation Disk Write & Rollback:** `saveFile` writes images only after payload and room checks succeed, generating UUID filenames in `UPLOAD_DIR`; `deleteFile` removes the stored file if submission processing fails.
