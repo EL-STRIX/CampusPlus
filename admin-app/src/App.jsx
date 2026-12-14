@@ -1,8 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ScrollToTop from './components/ScrollToTop';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
+import { getAdminPageTitle } from './utils/pageTitles';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import AllReportsPage from './pages/AllReportsPage';
@@ -11,11 +13,23 @@ import NeedsReviewPage from './pages/NeedsReviewPage';
 import ProfilePage from './pages/ProfilePage';
 import NotFoundPage from './pages/NotFoundPage';
 
+function RouteTitleSync() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const pageTitle = pathname === '/login' ? 'Sign in' : getAdminPageTitle(pathname);
+    document.title = `${pageTitle} · CampusPlus Admin`;
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
+        <RouteTitleSync />
         <Routes>
           {/* Public Login Route */}
           <Route path="/login" element={<LoginPage />} />
