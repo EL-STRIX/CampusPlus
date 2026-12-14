@@ -17,7 +17,7 @@ export function getFullImageUrl(url) {
 
 const apiClient = axios.create({
   baseURL: apiBaseUrl,
-  timeout: 15000,
+  timeout: 65000,
   headers: {
     'Content-Type': 'application/json',
   },
