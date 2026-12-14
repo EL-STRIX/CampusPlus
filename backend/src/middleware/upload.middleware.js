@@ -1,15 +1,8 @@
 const multer = require('multer');
 const env = require('../config/env');
-const { getUploadDir, ALLOWED_MIME_TYPES, generateFilename } = require('../services/upload.service');
+const { ALLOWED_MIME_TYPES } = require('../services/upload.service');
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, getUploadDir());
-  },
-  filename: (_req, file, cb) => {
-    cb(null, generateFilename(file.originalname));
-  },
-});
+const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
   if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {

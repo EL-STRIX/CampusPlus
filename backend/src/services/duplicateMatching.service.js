@@ -50,11 +50,18 @@ async function processReportSubmission(payload, prismaClient = defaultPrisma) {
     // Scenario 1: Device number IS visible -> Attempt Exact Matching
     // -------------------------------------------------------------
     if (isVisible && cleanDeviceNumber) {
+      // Serialize concurrent tagged submissions for the same room + asset tag until commit
+      const lockKey = `${roomName.toLowerCase()}::${cleanDeviceNumber}`;
+      if (typeof tx.$executeRaw === 'function') {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
+      }
+
       // Find active (open or in_progress) matching report
       const existingReport = await tx.report.findFirst({
         where: {
           roomName: { equals: roomName, mode: 'insensitive' },
           deviceNumber: cleanDeviceNumber,
+          mergedInto: null,
           status: {
             in: ['open', 'in_progress'],
           },

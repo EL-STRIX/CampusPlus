@@ -201,4 +201,48 @@ describe('duplicateMatching.service', () => {
     expect(fileContent).not.toContain('res.status');
     expect(fileContent).not.toContain('req.body');
   });
+
+  test('Case 6: Concurrent identical tagged submissions merge into one ticket with count 2', async () => {
+    const tag = `CONC-${Date.now()}`;
+    const [resA, resB] = await Promise.all([
+      processReportSubmission(
+        {
+          studentCode: '22CSE201',
+          department: 'Computer Science',
+          stream: 'CSE Core',
+          buildingId: testBuildingId,
+          roomId: testRoomId,
+          roomName: `Concurrent Room ${tag}`,
+          deviceType: 'monitor',
+          deviceNumber: tag,
+          deviceNumberVisible: true,
+          photoUrl: 'https://example.com/conc1.jpg',
+        },
+        prisma
+      ),
+      processReportSubmission(
+        {
+          studentCode: '22CSE202',
+          department: 'Computer Science',
+          stream: 'CSE Core',
+          buildingId: testBuildingId,
+          roomId: testRoomId,
+          roomName: `Concurrent Room ${tag}`,
+          deviceType: 'monitor',
+          deviceNumber: tag,
+          deviceNumberVisible: true,
+          photoUrl: 'https://example.com/conc2.jpg',
+        },
+        prisma
+      ),
+    ]);
+
+    expect(resA.reportId).toBe(resB.reportId);
+    const saved = await prisma.report.findUnique({
+      where: { id: resA.reportId },
+      include: { reporters: true },
+    });
+    expect(saved.reportCount).toBe(2);
+    expect(saved.reporters).toHaveLength(2);
+  });
 });

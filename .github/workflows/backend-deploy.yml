@@ -40,7 +40,7 @@ jobs:
         run: cd backend && npx prisma generate
 
       - name: Prepare Test Database
-        run: cd backend && npx prisma db push --skip-generate
+        run: cd backend && npx prisma migrate deploy
         env:
           DATABASE_URL: "postgresql://postgres:postgrespassword@localhost:5432/campusplus_test?schema=public"
 

@@ -1,5 +1,5 @@
 const { processReportSubmission } = require('../services/duplicateMatching.service');
-const { saveFile, validateFile } = require('../services/upload.service');
+const { saveFile, validateFile, deleteFile } = require('../services/upload.service');
 const { AppError } = require('../middleware/error.middleware');
 const prisma = require('../config/db');
 
@@ -8,6 +8,7 @@ const prisma = require('../config/db');
  * POST /api/v1/reports
  */
 async function submitReport(req, res, next) {
+  let savedFilename = null;
   try {
     if (req.fileValidationError) {
       throw new AppError(req.fileValidationError, 400, 'INVALID_FILE_TYPE');
@@ -45,8 +46,9 @@ async function submitReport(req, res, next) {
     // Validate photo
     validateFile(req.file);
 
-    // Save photo file
+    // Save photo file only after payload & room checks succeed
     const uploadResult = await saveFile(req.file);
+    savedFilename = uploadResult.filename;
     const photoUrl = uploadResult.url;
 
     // Process duplicate matching & submission
@@ -78,6 +80,9 @@ async function submitReport(req, res, next) {
       error: null,
     });
   } catch (err) {
+    if (savedFilename) {
+      await deleteFile(savedFilename);
+    }
     next(err);
   }
 }

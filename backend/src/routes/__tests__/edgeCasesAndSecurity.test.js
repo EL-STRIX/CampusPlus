@@ -192,4 +192,38 @@ describe('Edge Cases & Security Hardening (PRD §9 & Architecture §9)', () => {
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('INVALID_TOKEN');
   });
+
+  test('Security 5: Validation failure with attached photo writes no orphaned file in uploads/', async () => {
+    const { getUploadDir } = require('../../services/upload.service');
+    const uploadDir = getUploadDir();
+    const beforeFiles = new Set(fs.readdirSync(uploadDir));
+
+    const res = await request(app)
+      .post('/api/v1/reports')
+      .field('department', 'CSE')
+      .attach('photo', validImagePath);
+
+    expect(res.status).toBe(400);
+    const afterFiles = fs.readdirSync(uploadDir);
+    expect(afterFiles.filter((f) => !beforeFiles.has(f))).toEqual([]);
+  });
+
+  test('Security 6: Repeated failed admin login attempts are rate-limited with 429', async () => {
+    const attackerIp = '203.0.113.55';
+    for (let i = 0; i < 15; i += 1) {
+      const attempt = await request(app)
+        .post('/api/v1/admin/login')
+        .set('X-Forwarded-For', attackerIp)
+        .send({ username: 'admin', password: 'wrong-password' });
+      expect(attempt.status).toBe(401);
+    }
+
+    const blocked = await request(app)
+      .post('/api/v1/admin/login')
+      .set('X-Forwarded-For', attackerIp)
+      .send({ username: 'admin', password: 'wrong-password' });
+
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('RATE_LIMITED');
+  });
 });

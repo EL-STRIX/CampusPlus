@@ -109,4 +109,23 @@ describe('auth.service', () => {
       statusCode: 401,
     });
   });
+
+  test('env.js throws in production when JWT_SECRET is missing or uses dev fallback', () => {
+    const prevEnv = { ...process.env };
+    try {
+      process.env.NODE_ENV = 'production';
+      // Empty string prevents dotenv from refilling from local .env during test
+      process.env.JWT_SECRET = '';
+      jest.isolateModules(() => {
+        expect(() => require('../../config/env')).toThrow(/JWT_SECRET/);
+      });
+
+      process.env.JWT_SECRET = 'campusplus_dev_secret_key';
+      jest.isolateModules(() => {
+        expect(() => require('../../config/env')).toThrow(/JWT_SECRET/);
+      });
+    } finally {
+      process.env = prevEnv;
+    }
+  });
 });

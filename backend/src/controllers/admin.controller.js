@@ -30,16 +30,19 @@ async function getReports(req, res, next) {
     const where = {
       mergedInto: null, // Exclude soft-deleted/merged reports by default
     };
+    const andConditions = [];
 
     if (status && status.trim()) {
       where.status = status.trim();
     }
 
     if (buildingId && buildingId.trim()) {
-      where.OR = [
-        { buildingId: buildingId.trim() },
-        { buildingName: { contains: buildingId.trim(), mode: 'insensitive' } },
-      ];
+      andConditions.push({
+        OR: [
+          { buildingId: buildingId.trim() },
+          { buildingName: { contains: buildingId.trim(), mode: 'insensitive' } },
+        ],
+      });
     }
 
     if (deviceType && deviceType.trim()) {
@@ -71,57 +74,71 @@ async function getReports(req, res, next) {
     }
 
     // Date range filter
+    const parseDateParam = (value, fieldName) => {
+      const parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) {
+        throw new AppError(`Invalid ${fieldName} query date.`, 400, 'VALIDATION_ERROR');
+      }
+      return parsed;
+    };
+
     if (dateFrom || dateTo) {
       where.createdAt = {};
-      if (dateFrom) where.createdAt.gte = new Date(dateFrom);
-      if (dateTo) where.createdAt.lte = new Date(dateTo);
+      if (dateFrom) where.createdAt.gte = parseDateParam(dateFrom, 'dateFrom');
+      if (dateTo) where.createdAt.lte = parseDateParam(dateTo, 'dateTo');
     }
 
     // Search across device tag, device name, room, building, lab type, and student code
     if (search && search.trim()) {
       const searchTerm = search.trim();
-      where.OR = [
-        {
-          deviceNumber: {
-            contains: searchTerm,
-            mode: 'insensitive',
+      andConditions.push({
+        OR: [
+          {
+            deviceNumber: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
           },
-        },
-        {
-          deviceType: {
-            contains: searchTerm,
-            mode: 'insensitive',
+          {
+            deviceType: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
           },
-        },
-        {
-          buildingName: {
-            contains: searchTerm,
-            mode: 'insensitive',
+          {
+            buildingName: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
           },
-        },
-        {
-          roomName: {
-            contains: searchTerm,
-            mode: 'insensitive',
+          {
+            roomName: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
           },
-        },
-        {
-          labType: {
-            contains: searchTerm,
-            mode: 'insensitive',
+          {
+            labType: {
+              contains: searchTerm,
+              mode: 'insensitive',
+            },
           },
-        },
-        {
-          reporters: {
-            some: {
-              studentCode: {
-                contains: searchTerm,
-                mode: 'insensitive',
+          {
+            reporters: {
+              some: {
+                studentCode: {
+                  contains: searchTerm,
+                  mode: 'insensitive',
+                },
               },
             },
           },
-        },
-      ];
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
 
     // Determine sorting (Default: open (newest first) -> in_progress -> resolved -> rejected)
@@ -421,35 +438,54 @@ async function mergeReport(req, res, next) {
       throw new AppError('Cannot merge a report into itself.', 400, 'VALIDATION_ERROR');
     }
 
-    const [sourceReport, targetReport] = await Promise.all([
-      prisma.report.findUnique({
-        where: { id: sourceReportId },
-        include: { reporters: true },
-      }),
-      prisma.report.findUnique({
-        where: { id: targetReportId },
-      }),
-    ]);
-
-    if (!sourceReport) {
-      throw new AppError('Source report not found', 404, 'NOT_FOUND');
-    }
-    if (!targetReport) {
-      throw new AppError('Target report not found', 404, 'NOT_FOUND');
-    }
-
-    const reportersCountToMove = sourceReport.reporters.length || sourceReport.reportCount || 1;
-
-    // Run merge in a single transaction
+    // Run existence, mergedInto guards, atomic claim, and count update inside one transaction
     const result = await prisma.$transaction(async (tx) => {
-      // 1. Move all reporter records from source to target
-      await tx.reportReporter.updateMany({
+      const [sourceReport, targetReport] = await Promise.all([
+        tx.report.findUnique({
+          where: { id: sourceReportId },
+        }),
+        tx.report.findUnique({
+          where: { id: targetReportId },
+        }),
+      ]);
+
+      if (!sourceReport) {
+        throw new AppError('Source report not found', 404, 'NOT_FOUND');
+      }
+      if (!targetReport) {
+        throw new AppError('Target report not found', 404, 'NOT_FOUND');
+      }
+      if (sourceReport.mergedInto) {
+        throw new AppError('Source report has already been merged.', 409, 'ALREADY_MERGED');
+      }
+      if (targetReport.mergedInto) {
+        throw new AppError('Cannot merge into a report that has already been merged.', 409, 'INVALID_MERGE_TARGET');
+      }
+
+      // Atomic conditional claim prevents concurrent double-merges from inflating reportCount
+      const claimed = await tx.report.updateMany({
+        where: {
+          id: sourceReportId,
+          mergedInto: null,
+        },
+        data: {
+          mergedInto: targetReportId,
+          possibleDuplicate: false,
+        },
+      });
+
+      if (claimed.count === 0) {
+        throw new AppError('Source report has already been merged.', 409, 'ALREADY_MERGED');
+      }
+
+      const moved = await tx.reportReporter.updateMany({
         where: { reportId: sourceReportId },
         data: { reportId: targetReportId },
       });
 
-      // 2. Increment target reportCount
-      const updatedTarget = await tx.report.update({
+      const reportersCountToMove = moved.count || sourceReport.reportCount || 1;
+
+      return await tx.report.update({
         where: { id: targetReportId },
         data: {
           reportCount: {
@@ -457,17 +493,6 @@ async function mergeReport(req, res, next) {
           },
         },
       });
-
-      // 3. Mark source report as merged
-      await tx.report.update({
-        where: { id: sourceReportId },
-        data: {
-          mergedInto: targetReportId,
-          possibleDuplicate: false,
-        },
-      });
-
-      return updatedTarget;
     });
 
     res.status(200).json({

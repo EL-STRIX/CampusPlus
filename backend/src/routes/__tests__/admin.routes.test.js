@@ -238,4 +238,34 @@ describe('Admin API Endpoints', () => {
     const source = await prisma.report.findUnique({ where: { id: testReportId2 } });
     expect(source.mergedInto).toBe(testReportId);
   });
+
+  test('POST /api/v1/admin/reports/:id/merge rejects double-merging already merged report with 409', async () => {
+    const res = await request(app)
+      .post(`/api/v1/admin/reports/${testReportId2}/merge`)
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({ targetReportId: testReportId });
+
+    expect(res.status).toBe(409);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe('ALREADY_MERGED');
+  });
+
+  test('GET /api/v1/admin/reports intersects buildingId and search instead of dropping buildingId', async () => {
+    const res = await request(app)
+      .get(`/api/v1/admin/reports?buildingId=nonexistent-bldg-id&search=${encodeURIComponent('KB-ADM-01')}`)
+      .set('Authorization', `Bearer ${authToken}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.reports).toEqual([]);
+  });
+
+  test('GET /api/v1/admin/reports with malformed dateFrom returns 400 VALIDATION_ERROR', async () => {
+    const res = await request(app)
+      .get('/api/v1/admin/reports?dateFrom=not-a-real-date')
+      .set('Authorization', `Bearer ${authToken}`);
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
