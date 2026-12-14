@@ -5,8 +5,6 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  Tag,
-  Building2,
   Loader2,
   Maximize2,
 } from 'lucide-react';
@@ -218,51 +216,46 @@ export default function AllReportsPage() {
   );
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Header & Controls Panel */}
-      <div className="bg-surface-container-lowest p-5 sm:p-6 rounded-2xl border border-on-background/10 shadow-card space-y-5">
-        {/* Top: Title & Count & Reset Button */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-headline font-semibold text-on-background tracking-tight">
-                All equipment reports
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums bg-primary/10 text-primary border border-primary/20">
-                {pagination.totalReports} {pagination.totalReports === 1 ? 'report' : 'reports'}
-              </span>
-            </div>
-            <p className="text-sm font-sans text-on-surface-variant mt-1">
-              Search, filter, and manage campus hardware tickets across all facilities.
-            </p>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Search & Filter Controls */}
+      <div className="bg-surface-container-lowest p-5 rounded-2xl border border-on-background/10 shadow-subtle space-y-4">
+        {/* Top Summary & Clear Action */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-xl font-mono font-semibold text-on-background tabular-nums">
+              {pagination.totalReports}
+            </span>
+            <span className="text-[15px] font-sans font-medium text-on-surface-variant">
+              {pagination.totalReports === 1 ? 'report found' : 'reports found'}
+            </span>
           </div>
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-headline font-medium text-status-rejected hover:bg-red-100/70 px-3 min-h-[34px] rounded-lg bg-red-50 border border-status-rejected/25 transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-headline font-semibold text-status-rejected hover:bg-red-100/70 px-3.5 min-h-[38px] rounded-lg bg-red-50 border border-status-rejected/25 transition-colors shrink-0"
             >
-              <X className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <X className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
               <span>Clear filters</span>
             </button>
           )}
         </div>
 
-        {/* Middle: Search Bar & Sort Dropdown */}
+        {/* Search Bar & Sort */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           <form onSubmit={handleSearchSubmit} className="relative flex-grow">
             <Search
-              className="w-4 h-4 text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              strokeWidth={1.75}
+              className="w-[18px] h-[18px] text-on-surface-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={1.6}
               aria-hidden="true"
             />
             <input
               type="text"
-              placeholder="Search student roll, asset tag, room, building, or device..."
+              placeholder="Search student code, asset tag, room, building, or device"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full pl-10 pr-9 min-h-[42px] text-sm font-sans rounded-lg border border-on-background/15 bg-surface-container-lowest shadow-subtle hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] placeholder:text-on-surface-muted"
+              className="w-full pl-10 pr-10 min-h-[44px] text-[15px] font-sans rounded-lg border border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] placeholder:text-on-surface-muted"
             />
             {searchInput && (
               <button
@@ -272,15 +265,15 @@ export default function AllReportsPage() {
                   updateFilter('search', '');
                 }}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-muted hover:text-on-background w-7 h-7 flex items-center justify-center rounded-md hover:bg-surface-container"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-muted hover:text-on-background w-8 h-8 flex items-center justify-center rounded-md hover:bg-surface-container"
               >
-                <X className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <X className="w-4 h-4" strokeWidth={1.6} />
               </button>
             )}
           </form>
 
           {/* Sort Dropdown */}
-          <div className="relative shrink-0 md:w-72 group">
+          <div className="relative shrink-0 md:w-64 group">
             <select
               value={`${sortByParam}_${sortOrderParam}`}
               onChange={(e) => {
@@ -292,148 +285,150 @@ export default function AllReportsPage() {
                 setSearchParams(next);
               }}
               aria-label="Sort reports"
-              className="w-full appearance-none text-xs font-headline font-medium pl-3.5 pr-10 min-h-[42px] rounded-lg border border-on-background/15 bg-surface-container-lowest text-on-background shadow-subtle hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] cursor-pointer"
+              className="w-full appearance-none text-sm font-headline font-medium pl-3.5 pr-10 min-h-[44px] rounded-lg border border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-[border-color,box-shadow] cursor-pointer"
             >
-              <option value="status_workflow_asc">Sort: Open first → In progress → Resolved</option>
+              <option value="status_workflow_asc">Sort: Open first</option>
               <option value="createdAt_desc">Sort: Newest first</option>
               <option value="createdAt_asc">Sort: Oldest first</option>
               <option value="reportCount_desc">Sort: Most reported</option>
             </select>
             <ChevronDown
               className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors"
-              strokeWidth={1.75}
+              strokeWidth={1.6}
               aria-hidden="true"
             />
           </div>
         </div>
 
-        {/* Bottom: 4 Structured Filter Columns */}
-        <div className="pt-4 border-t border-on-background/10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* 1. Status Filter */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-headline font-medium text-on-surface-muted block">
-                Status
-              </label>
-              <div className="relative group">
-                <select
-                  value={statusParam}
-                  onChange={(e) => updateFilter('status', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                    statusParam
-                      ? 'border-primary bg-primary/5 text-primary font-medium'
-                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                  }`}
-                >
-                  <option value="">All statuses</option>
-                  <option value="open">Open</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </div>
+        {/* 4 Structured Filter Dropdowns */}
+        <div className="pt-4 border-t border-on-background/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* 1. Status Filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="filterStatus" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
+              Status
+            </label>
+            <div className="relative group">
+              <select
+                id="filterStatus"
+                value={statusParam}
+                onChange={(e) => updateFilter('status', e.target.value)}
+                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
+                  statusParam
+                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
+                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                }`}
+              >
+                <option value="">All statuses</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </div>
+          </div>
 
-            {/* 2. Department Filter */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-headline font-medium text-on-surface-muted block">
-                Department
-              </label>
-              <div className="relative group">
-                <select
-                  value={departmentParam}
-                  onChange={(e) => updateFilter('department', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border truncate shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                    departmentParam
-                      ? 'border-primary bg-primary/5 text-primary font-medium'
-                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                  }`}
-                >
-                  <option value="">All departments</option>
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.name}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </div>
+          {/* 2. Department Filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="filterDepartment" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
+              Department
+            </label>
+            <div className="relative group">
+              <select
+                id="filterDepartment"
+                value={departmentParam}
+                onChange={(e) => updateFilter('department', e.target.value)}
+                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border truncate transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
+                  departmentParam
+                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
+                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                }`}
+              >
+                <option value="">All departments</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.name}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </div>
+          </div>
 
-            {/* 3. Campus Building Filter */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-headline font-medium text-on-surface-muted block">
-                Campus building
-              </label>
-              <div className="relative group">
-                <select
-                  value={buildingParam}
-                  onChange={(e) => updateFilter('buildingId', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border truncate shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                    buildingParam
-                      ? 'border-primary bg-primary/5 text-primary font-medium'
-                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                  }`}
-                >
-                  <option value="">All buildings</option>
-                  {buildings.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </div>
+          {/* 3. Campus Building Filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="filterBuilding" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
+              Building
+            </label>
+            <div className="relative group">
+              <select
+                id="filterBuilding"
+                value={buildingParam}
+                onChange={(e) => updateFilter('buildingId', e.target.value)}
+                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border truncate transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
+                  buildingParam
+                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
+                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                }`}
+              >
+                <option value="">All buildings</option>
+                {buildings.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </div>
+          </div>
 
-            {/* 4. Equipment Filter */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-headline font-medium text-on-surface-muted block">
-                Equipment
-              </label>
-              <div className="relative group">
-                <select
-                  value={deviceTypeParam}
-                  onChange={(e) => updateFilter('deviceType', e.target.value)}
-                  className={`w-full appearance-none text-xs font-sans pl-3.5 pr-9 min-h-[40px] rounded-lg border truncate shadow-subtle transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
-                    deviceTypeParam
-                      ? 'border-primary bg-primary/5 text-primary font-medium'
-                      : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
-                  }`}
-                >
-                  <option value="">All equipment</option>
-                  {availableEquipment.map((dt) => (
-                    <option key={dt.value} value={dt.value}>
-                      {dt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-3.5 h-3.5 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </div>
+          {/* 4. Equipment Filter */}
+          <div className="space-y-1.5">
+            <label htmlFor="filterEquipment" className="text-[13px] font-headline font-semibold text-on-surface-variant block">
+              Equipment
+            </label>
+            <div className="relative group">
+              <select
+                id="filterEquipment"
+                value={deviceTypeParam}
+                onChange={(e) => updateFilter('deviceType', e.target.value)}
+                className={`w-full appearance-none text-sm font-sans pl-3.5 pr-9 min-h-[42px] rounded-lg border truncate transition-[border-color,box-shadow] cursor-pointer focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
+                  deviceTypeParam
+                    ? 'border-primary bg-primary/[0.06] text-primary font-semibold'
+                    : 'border-on-background/15 bg-surface-container-lowest text-on-background hover:border-on-background/30'
+                }`}
+              >
+                <option value="">All equipment</option>
+                {availableEquipment.map((dt) => (
+                  <option key={dt.value} value={dt.value}>
+                    {dt.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-4 h-4 text-on-surface-muted group-hover:text-on-background absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-status-rejected/25 text-status-rejected text-sm font-medium">
+        <div className="p-4 rounded-xl bg-red-50/70 border border-status-rejected/25 text-status-rejected text-sm font-medium">
           {error}
         </div>
       )}
@@ -443,32 +438,32 @@ export default function AllReportsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-surface-container-low/70 border-b border-on-background/10 text-xs font-headline font-medium text-on-surface-muted">
-                <th className="py-3 px-6">Photo</th>
-                <th className="py-3 px-6">Equipment &amp; asset tag</th>
-                <th className="py-3 px-6">Campus location</th>
-                <th className="py-3 px-6">Reports</th>
-                <th className="py-3 px-6">Status</th>
-                <th className="py-3 px-6">Logged</th>
-                <th className="py-3 px-6 text-right">Action</th>
+              <tr className="bg-surface-container-low/70 border-b border-on-background/10 text-sm font-headline font-semibold text-on-surface-variant">
+                <th className="py-3.5 px-6">Photo</th>
+                <th className="py-3.5 px-6">Equipment</th>
+                <th className="py-3.5 px-6">Location</th>
+                <th className="py-3.5 px-6">Reports</th>
+                <th className="py-3.5 px-6">Status</th>
+                <th className="py-3.5 px-6">Logged</th>
+                <th className="py-3.5 px-6 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-on-background/10 text-sm font-sans text-on-background">
+            <tbody className="divide-y divide-on-background/10 text-[15px] font-sans text-on-background">
               {loading ? (
                 <tr>
                   <td colSpan="7" className="py-16 text-center text-on-surface-muted">
-                    <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-2" strokeWidth={1.75} />
-                    <p className="text-xs font-headline font-medium">Fetching campus reports</p>
+                    <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-2.5" strokeWidth={1.5} />
+                    <p className="text-sm font-headline font-medium">Loading reports</p>
                   </td>
                 </tr>
               ) : reports.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-16 text-center text-on-surface-variant">
-                    <p className="font-headline font-semibold text-base text-on-background mb-1">
+                    <p className="font-headline font-semibold text-lg text-on-background mb-1">
                       No matching reports
                     </p>
-                    <p className="text-xs text-on-surface-muted">
-                      Try adjusting or clearing the active filters.
+                    <p className="text-sm text-on-surface-muted">
+                      Try clearing filters or changing search terms
                     </p>
                   </td>
                 </tr>
@@ -479,7 +474,7 @@ export default function AllReportsPage() {
                     className="hover:bg-surface-container-low/60 transition-colors cursor-pointer"
                     onClick={() => navigate(`/reports/${report.id}`)}
                   >
-                    <td className="py-3.5 px-6" onClick={(e) => e.stopPropagation()}>
+                    <td className="py-4 px-6" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => setPreviewPhoto(getFullImageUrl(report.photoUrl))}
@@ -492,69 +487,57 @@ export default function AllReportsPage() {
                           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                         />
                         <span className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <Maximize2 className="w-4 h-4" strokeWidth={1.5} />
                         </span>
                       </button>
                     </td>
-                    <td className="py-3.5 px-6">
-                      <div className="space-y-1">
-                        <span className="font-headline font-semibold text-sm text-on-background block leading-tight">
-                          {report.deviceType}
-                        </span>
-                        {report.deviceNumber ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-on-surface-variant bg-surface-container-low px-2 py-0.5 rounded border border-on-background/10">
-                            <Tag className="w-3 h-3 text-on-surface-muted" strokeWidth={1.75} aria-hidden="true" />
-                            <span>{report.deviceNumber}</span>
-                          </span>
-                        ) : (
-                          <span className="text-xs text-on-surface-muted">No tag visible</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-6 text-xs text-on-surface-variant">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 font-medium text-on-background">
-                          <Building2 className="w-3.5 h-3.5 text-primary shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{report.buildingName}</span>
-                          <span className="text-on-surface-muted">·</span>
-                          <span className="tabular-nums">Room {report.roomName}</span>
-                        </div>
-                        {report.labType && (
-                          <span className="inline-block text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20 max-w-[220px] truncate">
-                            {report.labType}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-6">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums ${
-                          report.reportCount > 1
-                            ? 'bg-red-50 text-status-rejected border border-status-rejected/25'
-                            : 'bg-surface-container text-on-surface-variant'
-                        }`}
-                      >
-                        {report.reportCount} {report.reportCount === 1 ? 'report' : 'reports'}
+                    <td className="py-4 px-6">
+                      <span className="font-headline font-semibold text-base text-on-background capitalize block leading-snug">
+                        {report.deviceType}
+                      </span>
+                      <span className="font-mono text-sm text-on-surface-muted tabular-nums mt-0.5 block">
+                        {report.deviceNumber || 'Missing asset tag'}
                       </span>
                     </td>
-                    <td className="py-3.5 px-6">
+                    <td className="py-4 px-6">
+                      <span className="font-medium text-[15px] text-on-background block">
+                        {report.buildingName} · Room <span className="tabular-nums">{report.roomName}</span>
+                      </span>
+                      {report.labType && (
+                        <span className="text-sm text-on-surface-muted block mt-0.5 max-w-[260px] truncate">
+                          {report.labType}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-4 px-6">
+                      {report.reportCount > 1 ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-mono font-semibold tabular-nums bg-red-50/80 text-status-rejected border border-status-rejected/20">
+                          {report.reportCount} reports
+                        </span>
+                      ) : (
+                        <span className="text-sm font-mono text-on-surface-muted tabular-nums">
+                          1 report
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-4 px-6">
                       <Badge status={report.status} />
                     </td>
-                    <td className="py-3.5 px-6 text-xs font-mono tabular-nums text-on-surface-muted whitespace-nowrap">
+                    <td className="py-4 px-6 text-sm font-mono tabular-nums text-on-surface-muted whitespace-nowrap">
                       {new Date(report.createdAt).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
                       })}
                     </td>
-                    <td className="py-3.5 px-6 text-right">
+                    <td className="py-4 px-6 text-right">
                       <Link
                         to={`/reports/${report.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-3 min-h-[34px] rounded-lg bg-surface-container-lowest border border-on-background/15 text-on-background text-xs font-headline font-medium hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-3.5 min-h-[38px] rounded-lg bg-surface-container-lowest border border-on-background/15 text-on-background text-sm font-headline font-semibold hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
                       >
-                        <span>Manage</span>
-                        <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Open</span>
+                        <ChevronRight className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -566,12 +549,12 @@ export default function AllReportsPage() {
 
         {/* Pagination Bar */}
         <div className="px-6 py-4 border-t border-on-background/10 flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface-container-lowest">
-          <span className="text-xs font-sans text-on-surface-variant tabular-nums">
-            Showing <strong className="font-medium text-on-background">{reports.length}</strong> of{' '}
-            <strong className="font-medium text-on-background">{pagination.totalReports}</strong> reports
+          <span className="text-sm font-sans text-on-surface-variant tabular-nums">
+            Showing <strong className="font-semibold text-on-background">{reports.length}</strong> of{' '}
+            <strong className="font-semibold text-on-background">{pagination.totalReports}</strong> reports
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <Button
               variant="outline"
               size="sm"
@@ -580,7 +563,7 @@ export default function AllReportsPage() {
             >
               Previous
             </Button>
-            <span className="text-xs font-mono tabular-nums text-on-surface-variant px-2">
+            <span className="text-sm font-mono tabular-nums text-on-surface-variant px-2">
               Page {pagination.page} of {pagination.totalPages || 1}
             </span>
             <Button

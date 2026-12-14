@@ -33,9 +33,9 @@ export default function Button({
   };
 
   const sizeStyles = {
-    sm: 'text-xs px-3 min-h-[34px] rounded-lg gap-1.5',
-    md: 'text-sm px-4 min-h-[40px] rounded-lg gap-2',
-    lg: 'text-sm sm:text-base px-5 min-h-[44px] rounded-lg gap-2',
+    sm: 'text-sm px-3.5 min-h-[38px] rounded-lg gap-1.5',
+    md: 'text-[15px] px-5 min-h-[44px] rounded-lg gap-2',
+    lg: 'text-base px-6 min-h-[48px] rounded-lg gap-2',
   };
 
   const renderIcon = () => {

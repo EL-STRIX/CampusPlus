@@ -170,9 +170,9 @@ export default function ReportDetailPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
-        <Loader2 className="w-6 h-6 text-primary animate-spin mb-3" />
-        <span className="text-[13px] font-headline font-medium text-on-surface-variant">
-          Loading report details...
+        <Loader2 className="w-6 h-6 text-primary animate-spin mb-3" strokeWidth={1.6} />
+        <span className="text-sm font-headline font-medium text-on-surface-variant">
+          Loading report details
         </span>
       </div>
     );
@@ -182,9 +182,9 @@ export default function ReportDetailPage() {
     return (
       <div className="py-12 max-w-lg mx-auto text-center">
         <div className="p-6 bg-red-50/70 rounded-2xl border border-status-rejected/25 text-status-rejected mb-4 flex flex-col items-center gap-2">
-          <AlertCircle className="w-6 h-6" />
-          <p className="font-headline font-semibold text-base">Report not found</p>
-          <p className="text-[13px]">{error}</p>
+          <AlertCircle className="w-6 h-6" strokeWidth={1.6} />
+          <p className="font-headline font-semibold text-lg">Report not found</p>
+          <p className="text-sm">{error}</p>
         </div>
         <Button variant="primary" size="md" onClick={() => navigate('/reports')}>
           Back to all reports
@@ -197,30 +197,31 @@ export default function ReportDetailPage() {
   const isResolved = report.status === 'resolved';
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Navigation Breadcrumb */}
-      <div>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Top Bar Summary & Back Navigation */}
+      <div className="space-y-3">
         <Link
           to="/reports"
-          className="inline-flex items-center gap-1.5 text-[13px] font-headline font-medium text-primary hover:underline mb-3"
+          className="inline-flex items-center gap-2 text-sm font-headline font-semibold text-primary hover:underline"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to reports list</span>
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.6} />
+          <span>Back to all reports</span>
         </Link>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
+        <div className="bg-surface-container-lowest p-5 sm:p-6 rounded-2xl border border-on-background/10 shadow-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-headline font-semibold text-on-surface tracking-tight flex items-center gap-3 flex-wrap">
-              <span>
-                Report: <span className="capitalize">{report.deviceType.replace('_', ' ')}</span>
-              </span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 className="text-2xl sm:text-[26px] font-headline font-semibold text-on-background tracking-tight capitalize leading-tight">
+                {report.deviceType.replace('_', ' ')}
+              </h2>
               {report.deviceNumber && (
-                <span className="font-mono text-xs font-medium px-2.5 py-1 rounded-md bg-surface-container border border-on-background/10 text-on-surface-variant">
+                <span className="font-mono text-sm font-medium px-2.5 py-1 rounded-md bg-surface-container border border-on-background/10 text-on-surface-variant tabular-nums">
                   {report.deviceNumber}
                 </span>
               )}
-            </h2>
-            <span className="text-[13px] font-sans text-on-surface-muted mt-1 block tabular-nums">
-              Submitted on{' '}
+            </div>
+            <span className="text-sm font-sans text-on-surface-muted mt-1.5 block tabular-nums">
+              Logged{' '}
               {new Date(report.createdAt).toLocaleDateString(undefined, {
                 month: 'long',
                 day: 'numeric',
@@ -230,10 +231,11 @@ export default function ReportDetailPage() {
               })}
             </span>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
+
+          <div className="flex items-center gap-2.5 flex-wrap">
             <Badge status={report.status} />
             {report.reportCount > 1 && (
-              <span className="px-2.5 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums bg-red-50 text-status-rejected border border-status-rejected/25">
+              <span className="px-2.5 py-1 rounded-md text-sm font-mono font-semibold tabular-nums bg-red-50/80 text-status-rejected border border-status-rejected/20">
                 {report.reportCount} student reports
               </span>
             )}
@@ -242,59 +244,65 @@ export default function ReportDetailPage() {
       </div>
 
       {statusSuccess && (
-        <div className="px-4 py-3 rounded-xl bg-emerald-50/70 border border-status-resolved/25 text-status-resolved text-[13px] font-medium flex items-center justify-between gap-3 animate-fadeIn">
+        <div className="px-4 py-3.5 rounded-xl bg-emerald-50/70 border border-status-resolved/25 text-status-resolved text-sm font-medium flex items-center justify-between gap-3 animate-fadeIn">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <CheckCircle2 className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
             <span>{statusSuccess}</span>
           </span>
           <button
             type="button"
             onClick={() => setStatusSuccess(null)}
-            className="p-1 rounded-md text-status-resolved hover:bg-status-resolved/10 transition-colors"
+            className="p-1.5 rounded-md text-status-resolved hover:bg-status-resolved/10 transition-colors"
             aria-label="Dismiss notification"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.6} />
           </button>
         </div>
       )}
 
       {/* Ticket Lifecycle Stepper */}
-      <div className="bg-surface-container-lowest p-6 rounded-2xl border border-on-background/10 shadow-card">
-        <div className="flex items-center justify-between gap-2 mb-5">
-          <h3 className="font-headline font-semibold text-sm text-on-surface">
-            Ticket lifecycle
+      <div className="bg-surface-container-lowest p-5 sm:p-6 rounded-2xl border border-on-background/10 shadow-subtle">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <h3 className="font-headline font-semibold text-lg text-on-background tracking-tight">
+            Repair progress
           </h3>
-          <span className="text-xs font-mono text-on-surface-muted tabular-nums">
-            Stage {report.status === 'rejected' ? 'closed' : isResolved ? '3 / 3' : isUnderRepair ? '2 / 3' : '1 / 3'}
+          <span className="text-sm font-mono font-medium text-on-surface-muted tabular-nums">
+            {report.status === 'rejected'
+              ? 'Closed'
+              : isResolved
+              ? 'Stage 3 / 3'
+              : isUnderRepair
+              ? 'Stage 2 / 3'
+              : 'Stage 1 / 3'}
           </span>
         </div>
 
         {report.status === 'rejected' ? (
           <div className="flex items-center gap-3.5 p-4 rounded-xl bg-red-50/70 border border-status-rejected/25">
-            <div className="w-9 h-9 rounded-lg bg-status-rejected text-white flex items-center justify-center shrink-0">
-              <XCircle className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-lg bg-status-rejected text-white flex items-center justify-center shrink-0">
+              <XCircle className="w-5 h-5" strokeWidth={1.6} />
             </div>
             <div>
-              <span className="font-headline font-semibold text-sm text-status-rejected block">
-                Report rejected & closed
+              <span className="font-headline font-semibold text-base text-status-rejected block">
+                Report rejected
               </span>
-              <span className="text-[13px] font-sans text-on-surface-variant mt-0.5 block">
-                {report.rejectionReason || 'This ticket has been marked as rejected or unactionable.'}
+              <span className="text-sm font-sans text-on-surface-variant mt-0.5 block">
+                {report.rejectionReason || 'Marked as invalid or unactionable.'}
               </span>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
             {/* Step 1: Open / Filed */}
-            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-primary/5 border border-primary/20">
-              <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                <Check className="w-4 h-4" />
+            <div className="flex items-center gap-3.5 p-4 rounded-xl bg-primary/[0.06] border border-primary/20">
+              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
+                <Check className="w-[18px] h-[18px]" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
-                <span className="font-headline font-semibold text-xs text-on-surface block truncate">
+                <span className="font-headline font-semibold text-[15px] text-on-background block truncate">
                   1. Report filed
                 </span>
-                <span className="text-[11px] font-sans text-on-surface-variant block">
+                <span className="text-sm font-sans text-on-surface-variant block">
                   Logged in queue
                 </span>
               </div>
@@ -302,16 +310,16 @@ export default function ReportDetailPage() {
 
             {/* Step 2: In Progress / Under Repair */}
             <div
-              className={`flex items-center gap-3 p-3.5 rounded-xl border transition-colors ${
+              className={`flex items-center gap-3.5 p-4 rounded-xl border transition-colors ${
                 isUnderRepair
                   ? 'bg-amber-50/70 border-status-in-progress/35'
                   : isResolved
-                  ? 'bg-primary/5 border-primary/20'
+                  ? 'bg-primary/[0.06] border-primary/20'
                   : 'bg-surface-container-low border-on-background/10'
               }`}
             >
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                   isResolved
                     ? 'bg-primary text-white'
                     : isUnderRepair
@@ -319,21 +327,25 @@ export default function ReportDetailPage() {
                     : 'bg-surface-container text-on-surface-muted border border-on-background/15'
                 }`}
               >
-                {isResolved ? <Check className="w-4 h-4" /> : <Wrench className="w-4 h-4" />}
+                {isResolved ? (
+                  <Check className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                ) : (
+                  <Wrench className="w-[18px] h-[18px]" strokeWidth={1.6} />
+                )}
               </div>
               <div className="min-w-0">
                 <span
-                  className={`font-headline font-semibold text-xs block truncate ${
-                    isUnderRepair || isResolved ? 'text-on-surface' : 'text-on-surface-variant'
+                  className={`font-headline font-semibold text-[15px] block truncate ${
+                    isUnderRepair || isResolved ? 'text-on-background' : 'text-on-surface-variant'
                   }`}
                 >
                   2. Under repair
                 </span>
-                <span className="text-[11px] font-sans text-on-surface-variant block">
+                <span className="text-sm font-sans text-on-surface-variant block">
                   {isUnderRepair
                     ? 'Active maintenance'
                     : isResolved
-                    ? 'Repair completed'
+                    ? 'Completed'
                     : 'Awaiting technician'}
                 </span>
               </div>
@@ -341,31 +353,31 @@ export default function ReportDetailPage() {
 
             {/* Step 3: Resolved / Operational */}
             <div
-              className={`flex items-center gap-3 p-3.5 rounded-xl border transition-colors ${
+              className={`flex items-center gap-3.5 p-4 rounded-xl border transition-colors ${
                 isResolved
                   ? 'bg-emerald-50/70 border-status-resolved/30'
                   : 'bg-surface-container-low border-on-background/10'
               }`}
             >
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                   isResolved
                     ? 'bg-status-resolved text-white'
                     : 'bg-surface-container text-on-surface-muted border border-on-background/15'
                 }`}
               >
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-[18px] h-[18px]" strokeWidth={1.6} />
               </div>
               <div className="min-w-0">
                 <span
-                  className={`font-headline font-semibold text-xs block truncate ${
+                  className={`font-headline font-semibold text-[15px] block truncate ${
                     isResolved ? 'text-status-resolved' : 'text-on-surface-variant'
                   }`}
                 >
                   3. Resolved
                 </span>
-                <span className="text-[11px] font-sans text-on-surface-variant block">
-                  {isResolved ? 'Equipment operational' : 'Pending fix'}
+                <span className="text-sm font-sans text-on-surface-variant block">
+                  {isResolved ? 'Operational' : 'Pending fix'}
                 </span>
               </div>
             </div>
@@ -374,7 +386,7 @@ export default function ReportDetailPage() {
       </div>
 
       {/* Top 2-Column Grid: Photo & Device Details */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
         {/* Left: Device Evidence Photo */}
         <div className="md:col-span-5">
           <Card title="Evidence photo">
@@ -389,44 +401,44 @@ export default function ReportDetailPage() {
                 alt="Equipment fault evidence"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
               />
-              <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-headline font-medium gap-1.5">
-                <Maximize2 className="w-4 h-4" />
-                <span>Inspect full image</span>
+              <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-sm font-headline font-medium gap-2">
+                <Maximize2 className="w-4 h-4" strokeWidth={1.6} />
+                <span>Inspect photo</span>
               </div>
             </button>
           </Card>
         </div>
 
         {/* Right: Info & Status Workflow */}
-        <div className="md:col-span-7 flex flex-col gap-6">
-          <Card title="Device & location details">
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div className="md:col-span-7 flex flex-col gap-5">
+          <Card title="Equipment & location">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
               <div>
-                <dt className="text-xs font-medium text-on-surface-muted mb-1">
-                  Device type
+                <dt className="text-[13px] font-medium text-on-surface-muted mb-1">
+                  Equipment
                 </dt>
-                <dd className="text-sm font-headline font-semibold text-on-surface capitalize">
+                <dd className="text-base font-headline font-semibold text-on-background capitalize">
                   {report.deviceType.replace('_', ' ')}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-xs font-medium text-on-surface-muted mb-1">
-                  Asset tag number
+                <dt className="text-[13px] font-medium text-on-surface-muted mb-1">
+                  Asset tag
                 </dt>
-                <dd className="text-sm font-mono font-medium text-on-surface">
+                <dd className="text-base font-mono font-semibold text-on-background tabular-nums">
                   {report.deviceNumber || (
-                    <span className="text-on-surface-muted font-sans italic">Missing / tag not visible</span>
+                    <span className="text-on-surface-muted font-sans font-normal">Missing tag</span>
                   )}
                 </dd>
               </div>
 
-              <div className="sm:col-span-2 pt-3 border-t border-on-background/10">
-                <dt className="text-xs font-medium text-on-surface-muted mb-1">
-                  Campus location
+              <div className="sm:col-span-2 pt-4 border-t border-on-background/10">
+                <dt className="text-[13px] font-medium text-on-surface-muted mb-1">
+                  Location
                 </dt>
-                <dd className="text-sm font-sans font-medium text-on-surface flex items-center gap-1.5 tabular-nums">
-                  <MapPin className="w-4 h-4 text-primary shrink-0" />
+                <dd className="text-base font-sans font-medium text-on-background flex items-center gap-2 tabular-nums">
+                  <MapPin className="w-[18px] h-[18px] text-primary shrink-0" strokeWidth={1.6} />
                   <span>
                     {report.buildingName} · Room {report.roomName}
                   </span>
@@ -434,28 +446,28 @@ export default function ReportDetailPage() {
               </div>
 
               {report.labType && (
-                <div className="sm:col-span-2 pt-3 border-t border-on-background/10">
-                  <dt className="text-xs font-medium text-on-surface-muted mb-1">
-                    Laboratory type
+                <div className="sm:col-span-2 pt-4 border-t border-on-background/10">
+                  <dt className="text-[13px] font-medium text-on-surface-muted mb-1">
+                    Laboratory
                   </dt>
-                  <dd className="text-sm font-sans font-medium text-on-surface">
+                  <dd className="text-[15px] font-sans font-medium text-on-background">
                     {report.labType}
                   </dd>
                 </div>
               )}
 
               {report.rejectionReason && (
-                <div className="sm:col-span-2 p-3.5 rounded-xl bg-red-50/70 border border-status-rejected/25 text-xs text-status-rejected">
-                  <span className="font-headline font-semibold block mb-0.5">Rejection reason</span>
+                <div className="sm:col-span-2 p-4 rounded-xl bg-red-50/70 border border-status-rejected/25 text-sm text-status-rejected">
+                  <span className="font-headline font-semibold block mb-1">Rejection reason</span>
                   <span>{report.rejectionReason}</span>
                 </div>
               )}
             </dl>
 
             {/* Status Update Control */}
-            <form onSubmit={handleStatusChangeRequest} className="pt-4 border-t border-on-background/10">
-              <label htmlFor="statusSelect" className="text-xs font-headline font-semibold text-on-surface block mb-2">
-                Update ticket status
+            <form onSubmit={handleStatusChangeRequest} className="pt-5 border-t border-on-background/10">
+              <label htmlFor="statusSelect" className="text-sm font-headline font-semibold text-on-background block mb-2.5">
+                Update status
               </label>
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-grow">
@@ -463,14 +475,17 @@ export default function ReportDetailPage() {
                     id="statusSelect"
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value)}
-                    className="w-full min-h-[42px] appearance-none text-[13px] font-sans pl-3.5 pr-9 py-2 rounded-lg border border-on-background/15 bg-surface-container-low text-on-surface hover:border-on-background/30 focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors"
+                    className="w-full min-h-[44px] appearance-none text-[15px] font-sans pl-3.5 pr-10 py-2 rounded-lg border border-on-background/15 bg-surface-container-low text-on-background hover:border-on-background/30 focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors"
                   >
-                    <option value="open">Open (Unassigned / Pending)</option>
-                    <option value="in_progress">In Progress (Under Repair)</option>
-                    <option value="resolved">Resolved (Repaired / Operational)</option>
-                    <option value="rejected">Rejected (Invalid / Duplicate / Unactionable)</option>
+                    <option value="open">Open — Awaiting dispatch</option>
+                    <option value="in_progress">In progress — Under repair</option>
+                    <option value="resolved">Resolved — Repaired</option>
+                    <option value="rejected">Rejected — Closed / unactionable</option>
                   </select>
-                  <ChevronDown className="w-4 h-4 text-on-surface-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                  <ChevronDown
+                    className="w-4 h-4 text-on-surface-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                    strokeWidth={1.6}
+                  />
                 </div>
                 <Button
                   type="submit"
@@ -488,27 +503,23 @@ export default function ReportDetailPage() {
       </div>
 
       {/* Bottom 2-Column Layout: Reporters & Status History */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Reporters List */}
         <div className="lg:col-span-7">
-          <Card
-            title={`Reporters (${report.reporters?.length || 0})`}
-            subtitle="Students who have flagged this issue"
-            bodyClassName="p-0"
-          >
+          <Card title={`Reporters (${report.reporters?.length || 0})`} bodyClassName="p-0">
             <div className="divide-y divide-on-background/10">
               {report.reporters && report.reporters.length > 0 ? (
                 report.reporters.map((rep, idx) => (
                   <div key={rep.id || idx} className="p-5 flex items-start gap-4">
-                    <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-headline font-semibold text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-headline font-semibold text-base shrink-0">
                       {rep.studentCode.charAt(0)}
                     </div>
                     <div className="flex-grow min-w-0">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
-                        <span className="font-mono font-medium text-sm text-on-surface">
+                        <span className="font-mono font-semibold text-base text-on-background">
                           {rep.studentCode}
                         </span>
-                        <span className="text-xs font-sans text-on-surface-muted tabular-nums">
+                        <span className="text-sm font-mono text-on-surface-muted tabular-nums">
                           {new Date(rep.reportedAt).toLocaleDateString(undefined, {
                             month: 'short',
                             day: 'numeric',
@@ -517,26 +528,25 @@ export default function ReportDetailPage() {
                           })}
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 text-xs text-on-surface-variant mb-2.5">
-                        <span className="bg-surface-container px-2 py-0.5 rounded-md border border-on-background/10">
-                          {rep.department}
-                        </span>
-                        <span className="bg-surface-container px-2 py-0.5 rounded-md border border-on-background/10">
-                          {rep.stream}
-                        </span>
-                        {rep.labType && (
-                          <span className="bg-primary/10 text-primary font-medium px-2 py-0.5 rounded-md border border-primary/20">
-                            {rep.labType}
-                          </span>
-                        )}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant mb-2.5">
+                        <span>{rep.department}</span>
+                        <span className="text-on-background/25" aria-hidden="true">·</span>
+                        <span>{rep.stream}</span>
                         {rep.yearSemester && (
-                          <span className="bg-surface-container px-2 py-0.5 rounded-md border border-on-background/10">
-                            {rep.yearSemester}
-                          </span>
+                          <>
+                            <span className="text-on-background/25" aria-hidden="true">·</span>
+                            <span>{rep.yearSemester}</span>
+                          </>
+                        )}
+                        {rep.labType && (
+                          <>
+                            <span className="text-on-background/25" aria-hidden="true">·</span>
+                            <span className="text-primary font-medium">{rep.labType}</span>
+                          </>
                         )}
                       </div>
                       {rep.notes && (
-                        <div className="px-3 py-2.5 rounded-lg bg-surface-container-low border border-on-background/10 text-[13px] font-sans text-on-surface-variant">
+                        <div className="px-3.5 py-2.5 rounded-lg bg-surface-container-low border border-on-background/10 text-[15px] font-sans text-on-surface-variant leading-relaxed">
                           &ldquo;{rep.notes}&rdquo;
                         </div>
                       )}
@@ -544,8 +554,8 @@ export default function ReportDetailPage() {
                   </div>
                 ))
               ) : (
-                <div className="p-6 text-center text-[13px] text-on-surface-muted">
-                  No reporter records attached.
+                <div className="p-6 text-center text-sm text-on-surface-muted">
+                  No reporter records attached
                 </div>
               )}
             </div>
@@ -554,7 +564,7 @@ export default function ReportDetailPage() {
 
         {/* Status History Timeline */}
         <div className="lg:col-span-5">
-          <Card title="Status history log" subtitle="Tracked transitions in chronological order">
+          <Card title="Status history">
             <div className="relative border-l border-on-background/15 ml-2.5 space-y-6 py-1">
               {timelineEvents.map((evt, idx) => {
                 const isLatest = idx === timelineEvents.length - 1;
@@ -563,7 +573,7 @@ export default function ReportDetailPage() {
                   <div key={evt.id} className="relative pl-6">
                     {/* Timeline Node Dot */}
                     <div
-                      className={`absolute -left-[7px] top-1 w-3.5 h-3.5 rounded-full border-2 border-surface-container-lowest ${
+                      className={`absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full border-2 border-surface-container-lowest ${
                         evt.status === 'resolved'
                           ? 'bg-status-resolved'
                           : evt.status === 'in_progress'
@@ -576,17 +586,17 @@ export default function ReportDetailPage() {
 
                     <div className="flex flex-col">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-headline font-semibold text-[13px] text-on-surface">
+                        <span className="font-headline font-semibold text-[15px] text-on-background">
                           {evt.title}
                         </span>
                         {isLatest && (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-primary/10 text-primary border border-primary/20">
+                          <span className="px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-primary/10 text-primary border border-primary/20">
                             Current
                           </span>
                         )}
                       </div>
 
-                      <span className="text-xs font-sans text-on-surface-muted mt-0.5 tabular-nums">
+                      <span className="text-sm font-mono text-on-surface-muted mt-0.5 tabular-nums">
                         {new Date(evt.timestamp).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
@@ -596,11 +606,11 @@ export default function ReportDetailPage() {
                         })}
                       </span>
 
-                      <span className="text-xs font-sans text-on-surface-variant mt-0.5">
+                      <span className="text-sm font-sans text-on-surface-variant mt-1">
                         {evt.subtitle}
                       </span>
 
-                      <div className="mt-2">
+                      <div className="mt-2.5">
                         <Badge status={evt.status} />
                       </div>
                     </div>
@@ -619,14 +629,14 @@ export default function ReportDetailPage() {
         title="Reject maintenance report"
       >
         <div className="space-y-4">
-          <p className="text-[13px] font-sans text-on-surface-variant leading-relaxed">
+          <p className="text-sm font-sans text-on-surface-variant leading-relaxed">
             Please enter a rejection reason (for example, invalid report, hardware already replaced, or duplicate issue).
           </p>
 
           <Textarea
             label="Rejection reason"
             id="rejectionReason"
-            placeholder="Explain why this report is being rejected..."
+            placeholder="Explain why this report is being rejected"
             value={rejectionReason}
             onChange={(e) => setRejectionReason(e.target.value)}
             error={rejectError}
