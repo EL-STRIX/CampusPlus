@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { getNeedsReviewReports, mergeReport, keepReportSeparate } from '../api/admin';
+import { getFullImageUrl } from '../api/client';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -28,16 +29,6 @@ export default function NeedsReviewPage() {
   const [processingAction, setProcessingAction] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState(null);
   const [detailModalReport, setDetailModalReport] = useState(null);
-
-  const apiBase = import.meta.env.VITE_API_BASE_URL
-    ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
-    : 'http://localhost:5000';
-
-  const getFullImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${apiBase}${url}`;
-  };
 
   const loadQueue = useCallback(async () => {
     try {
@@ -60,6 +51,7 @@ export default function NeedsReviewPage() {
   const handleKeepSeparate = async (reportId) => {
     try {
       setProcessingAction(true);
+      setError(null);
       setActionSuccess(null);
       await keepReportSeparate(reportId);
       setActionSuccess('Report kept as a separate independent ticket.');
@@ -79,6 +71,7 @@ export default function NeedsReviewPage() {
 
     try {
       setProcessingAction(true);
+      setError(null);
       setActionSuccess(null);
       await mergeReport(selectedFlagged.id, selectedTargetId);
       setSelectedFlagged(null);

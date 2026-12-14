@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getReportById, updateReportStatus } from '../api/admin';
+import { getFullImageUrl } from '../api/client';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
 import Button from '../components/Button';
@@ -35,33 +36,31 @@ export default function ReportDetailPage() {
   const [statusSuccess, setStatusSuccess] = useState(null);
   const [rejectError, setRejectError] = useState(null);
   const [previewPhoto, setPreviewPhoto] = useState(false);
+  const fetchSeqRef = useRef(0);
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL
-    ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
-    : 'http://localhost:5000';
-
-  const getFullImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${apiBase}${url}`;
-  };
-
-  const loadReport = useCallback(async () => {
+  const loadReport = useCallback(async (signal) => {
+    const seq = ++fetchSeqRef.current;
     try {
       setLoading(true);
       setError(null);
-      const data = await getReportById(id);
+      const data = await getReportById(id, signal ? { signal } : {});
+      if (signal?.aborted || seq !== fetchSeqRef.current) return;
       setReport(data);
       setNewStatus(data.status);
     } catch (err) {
+      if (signal?.aborted || seq !== fetchSeqRef.current) return;
       setError(err.message || 'Failed to load report detail.');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted && seq === fetchSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, [id]);
 
   useEffect(() => {
-    loadReport();
+    const controller = new AbortController();
+    loadReport(controller.signal);
+    return () => controller.abort();
   }, [loadReport]);
 
   // Calculate unified chronological timeline events (Oldest to Newest)
@@ -119,6 +118,7 @@ export default function ReportDetailPage() {
   const handleStatusChangeRequest = async (e) => {
     e.preventDefault();
     setStatusSuccess(null);
+    setError(null);
 
     if (newStatus === report.status) {
       return;
@@ -208,8 +208,17 @@ export default function ReportDetailPage() {
     });
   };
 
-  const inProgressEntry = report.statusHistory?.find((h) => h.status === 'in_progress');
-  const resolvedEntry = report.statusHistory?.find((h) => h.status === 'resolved');
+  const sortedHistory = [...(report.statusHistory || [])].sort(
+    (a, b) => new Date(a.changedAt) - new Date(b.changedAt)
+  );
+  const getLatestStatusEntry = (targetStatus) => {
+    for (let i = sortedHistory.length - 1; i >= 0; i -= 1) {
+      if (sortedHistory[i].status === targetStatus) return sortedHistory[i];
+    }
+    return null;
+  };
+  const inProgressEntry = getLatestStatusEntry('in_progress');
+  const resolvedEntry = getLatestStatusEntry('resolved');
 
   return (
     <div className="space-y-5 animate-fadeIn">
@@ -257,6 +266,26 @@ export default function ReportDetailPage() {
           </div>
         </div>
       </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="px-4 py-3.5 rounded-xl bg-red-50/70 border border-status-rejected/25 text-status-rejected text-sm font-medium flex items-center justify-between gap-3 animate-fadeIn"
+        >
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+            <span>{error}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="p-1.5 rounded-md text-status-rejected hover:bg-status-rejected/10 transition-colors"
+            aria-label="Dismiss error notification"
+          >
+            <X className="w-4 h-4" strokeWidth={1.6} />
+          </button>
+        </div>
+      )}
 
       {statusSuccess && (
         <div className="px-4 py-3.5 rounded-xl bg-emerald-50/70 border border-status-resolved/25 text-status-resolved text-sm font-medium flex items-center justify-between gap-3 animate-fadeIn">

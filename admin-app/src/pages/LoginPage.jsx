@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { AlertCircle, Check, CheckCircle2, Eye, EyeOff, Wrench } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import Button from '../components/Button';
@@ -15,11 +15,11 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  // If already authenticated, redirect immediately
+  const fromTarget = `${location.state?.from?.pathname || '/'}${location.state?.from?.search || ''}`;
+
+  // If already authenticated, redirect declaratively preserving filters/search
   if (isAuthenticated) {
-    const from = location.state?.from?.pathname || '/';
-    navigate(from, { replace: true });
-    return null;
+    return <Navigate to={fromTarget} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -34,8 +34,7 @@ export default function LoginPage() {
     try {
       setSubmitting(true);
       await login(username.trim(), password);
-      const from = location.state?.from?.pathname || '/';
-      navigate(from, { replace: true });
+      navigate(fromTarget, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid username or password.');
     } finally {

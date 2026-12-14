@@ -1,46 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { loginAdmin, logoutAdmin, changeAdminPassword } from '../api/admin';
 import { AuthContext } from './authContextInstance';
 
-export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem('campusplus_admin_token'));
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('campusplus_admin_user');
-    try {
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-  const [loading, setLoading] = useState(true);
+function readStoredSession() {
+  const savedToken = localStorage.getItem('campusplus_admin_token');
+  const savedUser = localStorage.getItem('campusplus_admin_user');
+  if (!savedToken || !savedUser) {
+    return { token: null, user: null };
+  }
+  try {
+    return { token: savedToken, user: JSON.parse(savedUser) };
+  } catch {
+    localStorage.removeItem('campusplus_admin_token');
+    localStorage.removeItem('campusplus_admin_user');
+    return { token: null, user: null };
+  }
+}
 
-  useEffect(() => {
-    // Check initial session
-    const savedToken = localStorage.getItem('campusplus_admin_token');
-    const savedUser = localStorage.getItem('campusplus_admin_user');
-    if (savedToken && savedUser) {
-      try {
-        setToken(savedToken);
-        setUser(JSON.parse(savedUser));
-      } catch {
-        localStorage.removeItem('campusplus_admin_token');
-        localStorage.removeItem('campusplus_admin_user');
-      }
-    }
-    setLoading(false);
-  }, []);
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(readStoredSession);
 
   const login = async (username, password) => {
     const result = await loginAdmin(username, password);
-    const newToken = result.token;
-    const newUser = result.admin;
+    const newToken = result?.token;
+    const newUser = result?.admin;
+    if (!newToken || !newUser) {
+      throw new Error('Invalid login response from server.');
+    }
 
     localStorage.setItem('campusplus_admin_token', newToken);
     localStorage.setItem('campusplus_admin_user', JSON.stringify(newUser));
 
-    setToken(newToken);
-    setUser(newUser);
+    setSession({ token: newToken, user: newUser });
     return result;
   };
 
@@ -48,8 +40,7 @@ export function AuthProvider({ children }) {
     await logoutAdmin();
     localStorage.removeItem('campusplus_admin_token');
     localStorage.removeItem('campusplus_admin_user');
-    setToken(null);
-    setUser(null);
+    setSession({ token: null, user: null });
   };
 
   const changePassword = async (currentPassword, newPassword) => {
@@ -57,10 +48,9 @@ export function AuthProvider({ children }) {
   };
 
   const value = {
-    token,
-    user,
-    isAuthenticated: Boolean(token && user),
-    loading,
+    token: session.token,
+    user: session.user,
+    isAuthenticated: Boolean(session.token && session.user),
     login,
     logout,
     changePassword,

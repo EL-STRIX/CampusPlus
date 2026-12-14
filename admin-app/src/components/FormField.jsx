@@ -2,59 +2,6 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { AlertCircle, Check, ChevronDown, Search } from 'lucide-react';
 
-export function Input({
-  label,
-  id,
-  name,
-  type = 'text',
-  value,
-  onChange,
-  placeholder = '',
-  required = false,
-  disabled = false,
-  error = null,
-  helperText = null,
-  className = '',
-  ...props
-}) {
-  return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      {label && (
-        <label htmlFor={id || name} className="text-[13px] font-headline font-semibold text-on-surface-variant flex items-center justify-between">
-          <span>
-            {label}
-            {required && <span className="text-error ml-1">*</span>}
-          </span>
-        </label>
-      )}
-      <input
-        id={id || name}
-        name={name}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        disabled={disabled}
-        required={required}
-        className={`w-full px-3.5 min-h-[44px] rounded-lg border text-sm font-sans bg-surface-container-lowest shadow-subtle transition-[border-color,box-shadow] duration-150 placeholder:text-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-          error
-            ? 'border-error text-error focus:border-error focus:ring-error/20'
-            : 'border-on-background/15 hover:border-on-background/30 focus:border-primary text-on-background'
-        } disabled:bg-surface-container-low disabled:text-on-surface-muted disabled:cursor-not-allowed`}
-        {...props}
-      />
-      {error ? (
-        <span className="text-xs text-error font-medium flex items-center gap-1.5 mt-0.5">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-          {error}
-        </span>
-      ) : helperText ? (
-        <span className="text-xs text-on-surface-muted mt-0.5">{helperText}</span>
-      ) : null}
-    </div>
-  );
-}
-
 export function Select({
   label,
   id,
@@ -377,21 +324,6 @@ export function Textarea({
     </div>
   );
 }
-
-Input.propTypes = {
-  label: PropTypes.string,
-  id: PropTypes.string,
-  name: PropTypes.string,
-  type: PropTypes.string,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  onChange: PropTypes.func,
-  placeholder: PropTypes.string,
-  required: PropTypes.bool,
-  disabled: PropTypes.bool,
-  error: PropTypes.string,
-  helperText: PropTypes.string,
-  className: PropTypes.string,
-};
 
 Select.propTypes = {
   label: PropTypes.string,

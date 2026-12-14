@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 
-export default function Badge({ status, count = null, className = '' }) {
+export default function Badge({ status, className = '' }) {
   const normalized = (status || '').toLowerCase().replace('-', '_');
 
   const configs = {
@@ -24,16 +24,6 @@ export default function Badge({ status, count = null, className = '' }) {
       styles: 'bg-red-50 text-red-900 border-red-300/80',
       dotColor: 'bg-status-rejected',
     },
-    needs_review: {
-      label: 'Needs review',
-      styles: 'bg-primary/10 text-primary border-primary/25',
-      dotColor: 'bg-primary',
-    },
-    possible_duplicate: {
-      label: 'Possible duplicate',
-      styles: 'bg-primary/10 text-primary border-primary/25',
-      dotColor: 'bg-primary',
-    },
   };
 
   const config = configs[normalized] || {
@@ -48,17 +38,11 @@ export default function Badge({ status, count = null, className = '' }) {
     >
       <span className={`w-1.5 h-1.5 rounded-full ${config.dotColor}`} />
       <span>{config.label}</span>
-      {count !== null && count !== undefined && (
-        <span className="ml-0.5 px-1.5 rounded bg-on-background/10 text-xs font-mono font-medium tabular-nums">
-          {count}
-        </span>
-      )}
     </span>
   );
 }
 
 Badge.propTypes = {
   status: PropTypes.string.isRequired,
-  count: PropTypes.number,
   className: PropTypes.string,
 };

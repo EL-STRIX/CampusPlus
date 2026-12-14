@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -8,6 +8,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { getReports, getDepartments, getBuildings } from '../api/admin';
+import { getFullImageUrl } from '../api/client';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
 import Modal from '../components/Modal';
@@ -94,7 +95,7 @@ export default function AllReportsPage() {
   const dateToParam = searchParams.get('dateTo') || '';
   const sortByParam = searchParams.get('sortBy') || 'status_workflow';
   const sortOrderParam = searchParams.get('sortOrder') || 'asc';
-  const pageParam = parseInt(searchParams.get('page') || '1', 10);
+  const pageParam = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
 
   // Local Data State
   const [reports, setReports] = useState([]);
@@ -105,8 +106,13 @@ export default function AllReportsPage() {
   const [error, setError] = useState(null);
   const [previewPhoto, setPreviewPhoto] = useState(null);
 
-  // Local Search Input
+  // Local Search Input synced with URL searchParam
   const [searchInput, setSearchInput] = useState(searchParam);
+  const fetchSeqRef = useRef(0);
+
+  useEffect(() => {
+    setSearchInput(searchParam);
+  }, [searchParam]);
 
   const sortOptions = useMemo(() => ([
     { value: 'status_workflow_asc', label: 'Sort: Open first' },
@@ -142,16 +148,6 @@ export default function AllReportsPage() {
     { value: '', label: 'All equipment' },
   ]), []);
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL
-    ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
-    : 'http://localhost:5000';
-
-  const getFullImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${apiBase}${url}`;
-  };
-
   // Fetch reference dropdown options
   useEffect(() => {
     async function loadFiltersData() {
@@ -166,35 +162,48 @@ export default function AllReportsPage() {
     loadFiltersData();
   }, []);
 
-  // Fetch reports list matching active filters
-  const loadReports = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  // Fetch reports list matching active filters with cancellation guard
+  useEffect(() => {
+    const seq = ++fetchSeqRef.current;
+    const controller = new AbortController();
 
-      const params = {
-        page: pageParam,
-        limit: 15,
-        sortBy: sortByParam,
-        sortOrder: sortOrderParam,
-      };
+    async function loadReports() {
+      try {
+        setLoading(true);
+        setError(null);
 
-      if (statusParam) params.status = statusParam;
-      if (searchParam) params.search = searchParam;
-      if (buildingParam) params.buildingId = buildingParam;
-      if (departmentParam) params.department = departmentParam;
-      if (deviceTypeParam) params.deviceType = deviceTypeParam;
-      if (dateFromParam) params.dateFrom = dateFromParam;
-      if (dateToParam) params.dateTo = dateToParam;
+        const params = {
+          page: pageParam,
+          limit: 15,
+          sortBy: sortByParam,
+          sortOrder: sortOrderParam,
+        };
 
-      const data = await getReports(params);
-      setReports(data.reports || []);
-      setPagination(data.pagination || { page: 1, limit: 15, totalPages: 1, totalReports: 0 });
-    } catch (err) {
-      setError(err.message || 'Failed to fetch reports.');
-    } finally {
-      setLoading(false);
+        if (statusParam) params.status = statusParam;
+        if (searchParam) params.search = searchParam;
+        if (buildingParam) params.buildingId = buildingParam;
+        if (departmentParam) params.department = departmentParam;
+        if (deviceTypeParam) params.deviceType = deviceTypeParam;
+        if (dateFromParam) params.dateFrom = dateFromParam;
+        if (dateToParam) params.dateTo = dateToParam;
+
+        const data = await getReports(params, { signal: controller.signal });
+        if (controller.signal.aborted || seq !== fetchSeqRef.current) return;
+
+        setReports(data.reports || []);
+        setPagination(data.pagination || { page: 1, limit: 15, totalPages: 1, totalReports: 0 });
+      } catch (err) {
+        if (controller.signal.aborted || seq !== fetchSeqRef.current) return;
+        setError(err.message || 'Failed to fetch reports.');
+      } finally {
+        if (!controller.signal.aborted && seq === fetchSeqRef.current) {
+          setLoading(false);
+        }
+      }
     }
+
+    loadReports();
+    return () => controller.abort();
   }, [
     statusParam,
     searchParam,
@@ -207,10 +216,6 @@ export default function AllReportsPage() {
     sortOrderParam,
     pageParam,
   ]);
-
-  useEffect(() => {
-    loadReports();
-  }, [loadReports]);
 
   // Update query params helper
   const updateFilter = (key, value) => {
@@ -307,7 +312,9 @@ export default function AllReportsPage() {
               id="sortReports"
               value={`${sortByParam}_${sortOrderParam}`}
               onChange={(e) => {
-                const [sb, so] = e.target.value.split('_');
+                const splitIdx = e.target.value.lastIndexOf('_');
+                const sb = splitIdx > 0 ? e.target.value.slice(0, splitIdx) : e.target.value;
+                const so = splitIdx > 0 ? e.target.value.slice(splitIdx + 1) : 'asc';
                 const next = new URLSearchParams(searchParams);
                 next.set('sortBy', sb);
                 next.set('sortOrder', so);

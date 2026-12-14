@@ -20,16 +20,10 @@ export default function Button({
   const variantStyles = {
     primary:
       'bg-primary text-on-primary hover:bg-primary-container shadow-subtle',
-    secondary:
-      'bg-surface-container text-on-background hover:bg-surface-container-high border border-on-background/10',
     outline:
       'border border-on-background/15 hover:border-primary hover:text-primary text-on-background bg-surface-container-lowest hover:bg-surface-container-low',
     danger:
       'bg-status-rejected text-white hover:bg-red-800 shadow-subtle',
-    ghost:
-      'text-on-surface-variant hover:text-primary hover:bg-surface-container-low',
-    success:
-      'bg-status-resolved text-white hover:bg-emerald-800 shadow-subtle',
   };
 
   const sizeStyles = {
@@ -66,7 +60,7 @@ export default function Button({
 
 Button.propTypes = {
   children: PropTypes.node.isRequired,
-  variant: PropTypes.oneOf(['primary', 'secondary', 'outline', 'danger', 'ghost', 'success']),
+  variant: PropTypes.oneOf(['primary', 'outline', 'danger']),
   size: PropTypes.oneOf(['sm', 'md', 'lg']),
   type: PropTypes.oneOf(['button', 'submit', 'reset']),
   disabled: PropTypes.bool,

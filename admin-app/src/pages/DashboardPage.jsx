@@ -9,6 +9,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { getDashboardSummary, getReports } from '../api/admin';
+import { getFullImageUrl } from '../api/client';
 import Badge from '../components/Badge';
 import Card from '../components/Card';
 import Modal from '../components/Modal';
@@ -27,10 +28,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [previewPhoto, setPreviewPhoto] = useState(null);
-
-  const apiBase = import.meta.env.VITE_API_BASE_URL
-    ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
-    : 'http://localhost:5000';
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -51,12 +48,6 @@ export default function DashboardPage() {
     }
     loadDashboardData();
   }, []);
-
-  const getFullImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${apiBase}${url}`;
-  };
 
   const statTiles = [
     {

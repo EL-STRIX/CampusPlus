@@ -18,13 +18,13 @@ export async function getDashboardSummary() {
   return res.data;
 }
 
-export async function getReports(params = {}) {
-  const res = await apiClient.get('/admin/reports', { params });
+export async function getReports(params = {}, config = {}) {
+  const res = await apiClient.get('/admin/reports', { params, ...config });
   return res.data;
 }
 
-export async function getReportById(id) {
-  const res = await apiClient.get(`/admin/reports/${id}`);
+export async function getReportById(id, config = {}) {
+  const res = await apiClient.get(`/admin/reports/${id}`, config);
   return res.data;
 }
 
