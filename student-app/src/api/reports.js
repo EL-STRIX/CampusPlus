@@ -9,19 +9,12 @@ export async function getDepartments() {
 }
 
 /**
- * Fetches list of buildings with nested rooms.
- */
-export async function getBuildings() {
-  const res = await apiClient.get('/buildings');
-  return res.data;
-}
-
-/**
  * Submits a new fault report with multipart photo upload.
  * @param {FormData} formData
  */
 export async function submitFaultReport(formData) {
   const res = await apiClient.post('/reports', formData, {
+    timeout: 60000,
     headers: {
       'Content-Type': 'multipart/form-data',
     },
@@ -33,9 +26,9 @@ export async function submitFaultReport(formData) {
  * Tracks the live status of a submitted report by Ticket ID.
  * @param {string} reportId
  */
-export async function trackReport(reportId) {
+export async function trackReport(reportId, config = {}) {
   const cleanId = String(reportId || '').trim();
-  const res = await apiClient.get(`/reports/track/${encodeURIComponent(cleanId)}`);
+  const res = await apiClient.get(`/reports/track/${encodeURIComponent(cleanId)}`, config);
   return res.data;
 }
 

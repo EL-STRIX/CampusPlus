@@ -1,5 +1,3 @@
-import PropTypes from 'prop-types';
-
 export default function SectionWrapper({
   children,
   eyebrow = null,
@@ -38,14 +36,3 @@ export default function SectionWrapper({
     </section>
   );
 }
-
-SectionWrapper.propTypes = {
-  children: PropTypes.node.isRequired,
-  eyebrow: PropTypes.string,
-  title: PropTypes.string,
-  subtitle: PropTypes.string,
-  centered: PropTypes.bool,
-  maxWidth: PropTypes.string,
-  className: PropTypes.string,
-  containerClassName: PropTypes.string,
-};

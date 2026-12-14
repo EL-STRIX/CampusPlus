@@ -1,6 +1,19 @@
 import axios from 'axios';
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1';
+const configuredApiUrl = (import.meta.env.VITE_API_BASE_URL || '').trim();
+if (import.meta.env.PROD && !configuredApiUrl) {
+  console.warn('VITE_API_BASE_URL is not configured for production build');
+}
+
+const apiBaseUrl = (configuredApiUrl || 'http://localhost:5000/api/v1').replace(/\/+$/, '');
+
+export function getFullImageUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  const originBase = apiBaseUrl.replace(/\/api\/v1$/, '');
+  const cleanPath = url.startsWith('/') ? url : `/${url}`;
+  return `${originBase}${cleanPath}`;
+}
 
 const apiClient = axios.create({
   baseURL: apiBaseUrl,

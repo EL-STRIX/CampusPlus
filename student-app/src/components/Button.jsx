@@ -1,6 +1,5 @@
 import { isValidElement } from 'react';
 import { Link } from 'react-router-dom';
-import PropTypes from 'prop-types';
 import { Loader2 } from 'lucide-react';
 
 export default function Button({
@@ -76,16 +75,3 @@ export default function Button({
     </button>
   );
 }
-
-Button.propTypes = {
-  children: PropTypes.node.isRequired,
-  variant: PropTypes.oneOf(['primary', 'secondary', 'outline', 'surface', 'ghost', 'danger']),
-  size: PropTypes.oneOf(['sm', 'md', 'lg']),
-  type: PropTypes.oneOf(['button', 'submit', 'reset']),
-  to: PropTypes.string,
-  disabled: PropTypes.bool,
-  loading: PropTypes.bool,
-  icon: PropTypes.oneOfType([PropTypes.elementType, PropTypes.node]),
-  onClick: PropTypes.func,
-  className: PropTypes.string,
-};

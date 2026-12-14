@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, useParams } from 'react-router-dom';
 import {
   Search,
@@ -18,6 +18,8 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { trackReport } from '../api/reports';
+import { getFullImageUrl } from '../api/client';
+import { copyText } from '../utils/clipboard';
 import Button from '../components/Button';
 import Card from '../components/Card';
 
@@ -224,6 +226,14 @@ function TrackingFlowDiagram() {
   );
 }
 
+function normalizeTicketId(ticketId) {
+  return String(ticketId || '')
+    .trim()
+    .replace(/^(ticket\s*id|report\s*id|id)\s*[:#-]?\s*/i, '')
+    .replace(/^["'`#]+|["'`]+$/g, '')
+    .trim();
+}
+
 export default function TrackReportPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { id: routeId } = useParams();
@@ -236,44 +246,55 @@ export default function TrackReportPage() {
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState(false);
+  const fetchSeqRef = useRef(0);
+  const abortControllerRef = useRef(null);
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL
-    ? import.meta.env.VITE_API_BASE_URL.replace('/api/v1', '')
-    : 'http://localhost:5000';
-
-  const getFullImageUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return `${apiBase}${url}`;
-  };
-
-  // Fetch report data
+  // Fetch report data with cancellation & stale-response guard
   const handleFetchReport = useCallback(async (ticketId) => {
-    if (!ticketId || !ticketId.trim()) return;
-
-    const cleanId = ticketId
-      .trim()
-      .replace(/^(ticket\s*id|report\s*id|id)\s*[:#-]?\s*/i, '')
-      .replace(/^["'`#]+|["'`]+$/g, '')
-      .trim();
-
+    const cleanId = normalizeTicketId(ticketId);
     if (!cleanId) return;
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const seq = ++fetchSeqRef.current;
 
     setLoading(true);
     setError(null);
 
     try {
-      const data = await trackReport(cleanId);
+      const data = await trackReport(cleanId, { signal: controller.signal });
+      if (controller.signal.aborted || seq !== fetchSeqRef.current) return;
       setReport(data);
     } catch (err) {
+      if (
+        controller.signal.aborted ||
+        seq !== fetchSeqRef.current ||
+        err?.name === 'CanceledError' ||
+        err?.code === 'ERR_CANCELED'
+      ) {
+        return;
+      }
       setReport(null);
       setError(
         err.message ||
           `No maintenance report matches Ticket ID "${cleanId}". Check the ID and try again.`
       );
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted && seq === fetchSeqRef.current) {
+        setLoading(false);
+      }
     }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
   }, []);
 
   // Silent real-time background refresh every 15s (and when tab refocuses) for open/in-progress tickets
@@ -309,32 +330,50 @@ export default function TrackReportPage() {
     };
   }, [report?.id, report?.status]);
 
-  // Sync with URL param
+  // Sync with URL param (single source of truth for fetching)
   useEffect(() => {
     if (queryId) {
-      setTicketInput(queryId);
-      handleFetchReport(queryId);
+      const clean = normalizeTicketId(queryId);
+      setTicketInput(clean);
+      handleFetchReport(clean);
+    } else {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      setReport(null);
+      setError(null);
+      setLoading(false);
     }
   }, [queryId, handleFetchReport]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    const clean = ticketInput.trim();
+    const clean = normalizeTicketId(ticketInput);
     if (!clean) return;
 
-    setSearchParams({ id: clean });
-    handleFetchReport(clean);
+    setTicketInput(clean);
+    if (clean === normalizeTicketId(queryId)) {
+      if (loading) return;
+      handleFetchReport(clean);
+    } else {
+      setSearchParams({ id: clean });
+    }
   };
 
   const handleSelectTicket = (ticketId) => {
-    setTicketInput(ticketId);
-    setSearchParams({ id: ticketId });
-    handleFetchReport(ticketId);
+    const clean = normalizeTicketId(ticketId);
+    if (!clean) return;
+    setTicketInput(clean);
+    if (clean === normalizeTicketId(queryId)) {
+      handleFetchReport(clean);
+    } else {
+      setSearchParams({ id: clean });
+    }
   };
 
-  const handleCopyId = () => {
-    if (report?.id) {
-      navigator.clipboard.writeText(report.id);
+  const handleCopyId = async () => {
+    if (!report?.id) return;
+    if (await copyText(report.id)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -567,7 +606,9 @@ export default function TrackReportPage() {
           {report.status !== 'rejected' ? (
             <div className="px-6 py-6 border-b border-on-background/10">
               {(() => {
-                const inProgressEntry = report.statusHistory?.find((h) => h.status === 'in_progress');
+                const inProgressEntry = [...(report.statusHistory || [])]
+                  .reverse()
+                  .find((h) => h.status === 'in_progress');
                 const stageOneDone = currentStatusConfig.stepIndex > 1;
                 const stageTwoActive = currentStatusConfig.stepIndex === 2;
                 const stageTwoDone = currentStatusConfig.stepIndex > 2;

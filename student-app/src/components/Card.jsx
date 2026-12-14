@@ -1,5 +1,3 @@
-import PropTypes from 'prop-types';
-
 export default function Card({
   children,
   variant = 'default',
@@ -36,10 +34,3 @@ export default function Card({
     </div>
   );
 }
-
-Card.propTypes = {
-  children: PropTypes.node.isRequired,
-  variant: PropTypes.oneOf(['default', 'flat', 'elevated', 'interactive']),
-  padding: PropTypes.oneOf(['none', 'sm', 'md', 'lg']),
-  className: PropTypes.string,
-};

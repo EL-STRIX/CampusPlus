@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import PropTypes from 'prop-types';
 import { AlertCircle, Check, ChevronDown, Search } from 'lucide-react';
 
 export function Input({
@@ -393,68 +392,3 @@ export function Textarea({
     </div>
   );
 }
-
-Input.propTypes = {
-  label: PropTypes.string,
-  labelMeta: PropTypes.string,
-  id: PropTypes.string,
-  name: PropTypes.string,
-  type: PropTypes.string,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  onChange: PropTypes.func,
-  placeholder: PropTypes.string,
-  required: PropTypes.bool,
-  disabled: PropTypes.bool,
-  error: PropTypes.string,
-  helperText: PropTypes.string,
-  className: PropTypes.string,
-};
-
-Select.propTypes = {
-  label: PropTypes.string,
-  labelMeta: PropTypes.string,
-  id: PropTypes.string,
-  name: PropTypes.string,
-  value: PropTypes.string,
-  onChange: PropTypes.func,
-  options: PropTypes.arrayOf(
-    PropTypes.shape({
-      value: PropTypes.string.isRequired,
-      label: PropTypes.string.isRequired,
-    })
-  ),
-  groups: PropTypes.arrayOf(
-    PropTypes.shape({
-      label: PropTypes.string.isRequired,
-      options: PropTypes.arrayOf(
-        PropTypes.shape({
-          value: PropTypes.string.isRequired,
-          label: PropTypes.string.isRequired,
-        })
-      ).isRequired,
-    })
-  ),
-  placeholder: PropTypes.string,
-  required: PropTypes.bool,
-  disabled: PropTypes.bool,
-  error: PropTypes.string,
-  helperText: PropTypes.string,
-  className: PropTypes.string,
-};
-
-Textarea.propTypes = {
-  label: PropTypes.string,
-  labelMeta: PropTypes.string,
-  id: PropTypes.string,
-  name: PropTypes.string,
-  value: PropTypes.string,
-  onChange: PropTypes.func,
-  placeholder: PropTypes.string,
-  rows: PropTypes.number,
-  maxLength: PropTypes.number,
-  required: PropTypes.bool,
-  disabled: PropTypes.bool,
-  error: PropTypes.string,
-  helperText: PropTypes.string,
-  className: PropTypes.string,
-};

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/Button';
 import Card from '../components/Card';
+import { copyText } from '../utils/clipboard';
 
 export default function ConfirmationPage() {
   const location = useLocation();
@@ -22,12 +23,9 @@ export default function ConfirmationPage() {
 
   const handleCopyId = async () => {
     if (!reportId) return;
-    try {
-      await navigator.clipboard.writeText(reportId);
+    if (await copyText(reportId)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard fallback ignored cleanly in restricted contexts
     }
   };
 

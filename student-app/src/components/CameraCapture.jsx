@@ -30,6 +30,7 @@ export default function CameraCapture({
 }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const shutterTimerRef = useRef(null);
 
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -40,8 +41,12 @@ export default function CameraCapture({
   const [captureTime, setCaptureTime] = useState(null);
   const [isConnecting, setIsConnecting] = useState(false);
 
-  // Stop camera stream tracks cleanly
+  // Stop camera stream tracks and pending shutter timer cleanly
   const stopCameraStream = useCallback(() => {
+    if (shutterTimerRef.current) {
+      clearTimeout(shutterTimerRef.current);
+      shutterTimerRef.current = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => {
         try {
@@ -53,8 +58,11 @@ export default function CameraCapture({
       streamRef.current = null;
     }
     if (videoRef.current) {
+      videoRef.current.onloadedmetadata = null;
+      videoRef.current.oncanplay = null;
       videoRef.current.srcObject = null;
     }
+    setIsCapturingFlash(false);
     setIsStreaming(false);
     setIsConnecting(false);
   }, []);
@@ -207,11 +215,18 @@ export default function CameraCapture({
     // If front camera, optionally mirror the captured photo or draw standard
     ctx.drawImage(video, 0, 0, width, height);
 
-    setTimeout(() => {
+    if (shutterTimerRef.current) {
+      clearTimeout(shutterTimerRef.current);
+    }
+    shutterTimerRef.current = setTimeout(() => {
+      shutterTimerRef.current = null;
       setIsCapturingFlash(false);
       canvas.toBlob(
         (blob) => {
-          if (!blob) return;
+          if (!blob) {
+            setCameraError('Could not capture photo from camera. Please try again.');
+            return;
+          }
           const timestamp = new Date();
           const fileName = `live_camera_${timestamp.toISOString().replace(/[:.]/g, '-')}.jpg`;
           const file = new File([blob], fileName, { type: 'image/jpeg' });
