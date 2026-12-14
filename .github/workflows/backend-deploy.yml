@@ -2,6 +2,13 @@ name: Backend CI & Deploy
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 jobs:
   ci:
     name: Test & Lint
@@ -35,9 +42,6 @@ jobs:
 
       - name: Install Dependencies
         run: cd backend && npm ci
-
-      - name: Generate Prisma Client
-        run: cd backend && npx prisma generate
 
       - name: Prepare Test Database
         run: cd backend && npx prisma migrate deploy
