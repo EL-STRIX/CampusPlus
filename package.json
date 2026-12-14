@@ -14,7 +14,10 @@
     "dev:admin": "npm --prefix admin-app run dev",
     "lint": "npm --prefix backend run lint && npm --prefix student-app run lint && npm --prefix admin-app run lint",
     "lint:fix": "npm --prefix backend run lint:fix",
+    "test": "npm --prefix backend test && npm --prefix student-app test && npm --prefix admin-app test",
     "test:backend": "npm --prefix backend test",
+    "test:student": "npm --prefix student-app test",
+    "test:admin": "npm --prefix admin-app test",
     "build:student": "npm --prefix student-app run build",
     "build:admin": "npm --prefix admin-app run build",
     "prepare": "husky || exit 0"

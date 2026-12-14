@@ -84,7 +84,7 @@
 | **File Storage** | Multer (`/uploads`) | Validated multipart/form-data image uploads (JPEG, PNG, WebP) |
 | **Student Frontend** | React 18, Vite, TailwindCSS | Lightweight, mobile-first responsive reporting interface |
 | **Admin Frontend** | React 18, Vite, TailwindCSS | Operational control center with filterable tables, charts, and review queues |
-| **Testing** | Jest, Supertest | Comprehensive end-to-end integration and API unit tests |
+| **Testing** | Jest, Supertest, Vitest, Testing Library | End-to-end API integration tests and frontend unit/component tests |
 
 ---
 
@@ -146,11 +146,13 @@ PORT=5000
 NODE_ENV=development
 DATABASE_URL="postgresql://postgres:password@localhost:5432/campusplus_dev?schema=public"
 JWT_SECRET="your_secure_jwt_random_secret_string_min_32_characters"
-JWT_EXPIRES_IN="8h"
+JWT_EXPIRY="8h"
 UPLOAD_DIR="./uploads"
-MAX_FILE_SIZE_MB=5
-ALLOWED_FILE_TYPES="image/jpeg,image/png,image/webp"
-CORS_ORIGIN="http://localhost:5173,http://localhost:5174"
+MAX_UPLOAD_SIZE_MB=5
+RATE_LIMIT_WINDOW_MINUTES=60
+RATE_LIMIT_MAX_REQUESTS=10
+CORS_ALLOWED_ORIGINS="http://localhost:5173,http://localhost:5174"
+CAMPUS_TIMEZONE="Asia/Kolkata"
 ```
 
 ### `student-app/.env`
@@ -220,7 +222,6 @@ MAX_UPLOAD_SIZE_MB=5
 RATE_LIMIT_WINDOW_MINUTES=60
 RATE_LIMIT_MAX_REQUESTS=10
 CORS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:5174
-SENTRY_DSN=
 ```
 
 **Student App:**
@@ -265,7 +266,7 @@ npm run dev:admin
 
 - **Student Portal:** `http://localhost:5173`
 - **Admin Console:** `http://localhost:5174`
-- **API Health Check:** `http://localhost:5000/api/v1/health`
+- **API Health Check:** `http://localhost:5000/health`
 
 ---
 
@@ -280,7 +281,7 @@ npm run dev:admin
 
 #### Production Checklist:
 1. **Database Connection:** Provide production `DATABASE_URL` (e.g. Supabase, Neon, AWS RDS, or Managed PostgreSQL).
-2. **CORS Configuration:** Set `CORS_ORIGIN` to the exact public domains of the deployed Student and Admin apps (e.g. `https://report.yourcampus.edu,https://admin.yourcampus.edu`).
+2. **CORS Configuration:** Set `CORS_ALLOWED_ORIGINS` to the exact public domains of the deployed Student and Admin apps (e.g. `https://report.yourcampus.edu,https://admin.yourcampus.edu`).
 3. **Uploads Directory Persistence:** If deploying to containerized/ephemeral platforms (Render, Railway, Fly.io), attach a persistent disk for `./uploads` or configure S3 storage.
 4. **Secrets:** Ensure `JWT_SECRET` is a secure 64-character cryptographic token.
 
@@ -362,7 +363,7 @@ server {
 ### Public / Student Endpoints
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/v1/health` | Service health status check |
+| `GET` | `/health` | Service health status check |
 | `GET` | `/api/v1/departments` | List academic departments and cascading streams |
 | `GET` | `/api/v1/buildings` | List campus buildings and associated rooms |
 | `POST` | `/api/v1/reports` | Submit hardware fault report with image evidence (multipart/form-data) |
@@ -379,16 +380,23 @@ server {
 | `GET` | `/api/v1/admin/reports/needs-review` | Queue of flagged untagged reports with candidate room matches |
 | `POST` | `/api/v1/admin/reports/:id/merge` | Merge flagged report into target master ticket |
 | `POST` | `/api/v1/admin/reports/:id/keep-separate` | Dismiss flagged status and confirm report as distinct ticket |
-| `PATCH` | `/api/v1/admin/change-password` | Update logged-in administrator password |
+| `PATCH` | `/api/v1/admin/profile/password` | Update logged-in administrator password |
 
 ---
 
 ## 🧪 Testing & Quality Assurance
 
-### Run Automated Backend Test Suite
-The backend contains 49 comprehensive integration and unit tests covering duplicate matching, status transitions, public ticket tracking, authentication, and validation:
+### Run All Automated Tests
+The monorepo contains 80 automated tests across all three apps (57 Jest/Supertest backend tests, 15 Vitest student-app tests, and 8 Vitest admin-app tests):
+```bash
+npm test
+```
+
+Individual packages can also be tested separately:
 ```bash
 npm --prefix backend test
+npm --prefix student-app test
+npm --prefix admin-app test
 ```
 
 ### Run Code Quality Linter
