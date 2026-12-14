@@ -192,8 +192,24 @@ export default function ReportDetailPage() {
     );
   }
 
+  const isOpen = report.status === 'open';
   const isUnderRepair = report.status === 'in_progress';
   const isResolved = report.status === 'resolved';
+  const stageOneDone = isUnderRepair || isResolved;
+  const stageTwoDone = isResolved;
+
+  const formatStageTime = (timestamp) => {
+    if (!timestamp) return '';
+    return new Date(timestamp).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const inProgressEntry = report.statusHistory?.find((h) => h.status === 'in_progress');
+  const resolvedEntry = report.statusHistory?.find((h) => h.status === 'resolved');
 
   return (
     <div className="space-y-5 animate-fadeIn">
@@ -291,96 +307,269 @@ export default function ReportDetailPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
-            {/* Step 1: Open / Filed */}
-            <div className="flex items-center gap-3.5 p-4 rounded-xl bg-primary/[0.06] border border-primary/20">
-              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                <Check className="w-[18px] h-[18px]" strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0">
-                <span className="font-headline font-semibold text-[15px] text-on-background block truncate">
-                  1. Report filed
-                </span>
-                <span className="text-sm font-sans text-on-surface-variant block">
-                  Logged in queue
-                </span>
-              </div>
-            </div>
-
-            {/* Step 2: In Progress / Under Repair */}
-            <div
-              className={`flex items-center gap-3.5 p-4 rounded-xl border transition-colors ${
-                isUnderRepair
-                  ? 'bg-amber-50/70 border-status-in-progress/35'
-                  : isResolved
-                  ? 'bg-primary/[0.06] border-primary/20'
-                  : 'bg-surface-container-low border-on-background/10'
-              }`}
-            >
+          <>
+            {/* Desktop Horizontal Hero-Style Pipeline */}
+            <div className="hidden sm:grid sm:grid-cols-[1fr_44px_1fr_44px_1fr] items-center">
+              {/* Node 01: Report filed */}
               <div
-                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                  isResolved
-                    ? 'bg-primary text-white'
-                    : isUnderRepair
-                    ? 'bg-status-in-progress text-white'
-                    : 'bg-surface-container text-on-surface-muted border border-on-background/15'
+                className={`rounded-xl border p-4 transition-colors ${
+                  isOpen
+                    ? 'bg-primary border-primary text-on-primary shadow-subtle'
+                    : 'bg-surface-container-low border-primary/30 text-on-background'
                 }`}
               >
-                {isResolved ? (
-                  <Check className="w-[18px] h-[18px]" strokeWidth={1.75} />
-                ) : (
-                  <Wrench className="w-[18px] h-[18px]" strokeWidth={1.6} />
-                )}
-              </div>
-              <div className="min-w-0">
-                <span
-                  className={`font-headline font-semibold text-[15px] block truncate ${
-                    isUnderRepair || isResolved ? 'text-on-background' : 'text-on-surface-variant'
+                <div className="flex items-center justify-between mb-2">
+                  <Check
+                    className={`w-[18px] h-[18px] ${isOpen ? 'text-white' : 'text-primary'}`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`font-mono text-xs font-semibold tabular-nums ${
+                      isOpen ? 'text-white/80' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    01
+                  </span>
+                </div>
+                <div className="text-[15px] font-headline font-semibold leading-tight">
+                  Report filed
+                </div>
+                <div
+                  className={`text-sm mt-1 truncate tabular-nums ${
+                    isOpen ? 'text-white/85' : 'text-on-surface-variant'
                   }`}
                 >
-                  2. Under repair
-                </span>
-                <span className="text-sm font-sans text-on-surface-variant block">
-                  {isUnderRepair
-                    ? 'Active maintenance'
-                    : isResolved
+                  {formatStageTime(report.createdAt)}
+                </div>
+              </div>
+
+              {/* SVG Connector 01 -> 02 */}
+              <svg viewBox="0 0 44 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+                <line
+                  x1="0"
+                  y1="12"
+                  x2="44"
+                  y2="12"
+                  stroke={stageOneDone ? '#004349' : 'rgba(20,25,26,0.16)'}
+                  strokeWidth="1.5"
+                />
+                {isOpen && (
+                  <line
+                    x1="0"
+                    y1="12"
+                    x2="44"
+                    y2="12"
+                    stroke="#004349"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="diagram-trace"
+                  />
+                )}
+              </svg>
+
+              {/* Node 02: Under repair */}
+              <div
+                className={`rounded-xl border p-4 transition-colors ${
+                  isUnderRepair
+                    ? 'bg-amber-600 border-amber-600 text-white shadow-subtle'
+                    : stageTwoDone
+                    ? 'bg-surface-container-low border-primary/30 text-on-background'
+                    : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <Wrench
+                    className={`w-[18px] h-[18px] ${
+                      isUnderRepair
+                        ? 'text-white'
+                        : stageTwoDone
+                        ? 'text-primary'
+                        : 'text-on-surface-muted'
+                    }`}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`font-mono text-xs font-semibold tabular-nums ${
+                      isUnderRepair ? 'text-white/80' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    02
+                  </span>
+                </div>
+                <div
+                  className={`text-[15px] font-headline font-semibold leading-tight ${
+                    isUnderRepair || stageTwoDone ? '' : 'text-on-background'
+                  }`}
+                >
+                  Under repair
+                </div>
+                <div
+                  className={`text-sm mt-1 truncate tabular-nums ${
+                    isUnderRepair ? 'text-white/85' : 'text-on-surface-variant'
+                  }`}
+                >
+                  {inProgressEntry
+                    ? formatStageTime(inProgressEntry.changedAt)
+                    : stageTwoDone
                     ? 'Completed'
                     : 'Awaiting technician'}
-                </span>
+                </div>
+              </div>
+
+              {/* SVG Connector 02 -> 03 */}
+              <svg viewBox="0 0 44 24" className="w-full h-6 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+                <line
+                  x1="0"
+                  y1="12"
+                  x2="44"
+                  y2="12"
+                  stroke={isResolved ? '#047857' : 'rgba(20,25,26,0.16)'}
+                  strokeWidth="1.5"
+                />
+                {isUnderRepair && (
+                  <line
+                    x1="0"
+                    y1="12"
+                    x2="44"
+                    y2="12"
+                    stroke="#b45309"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="diagram-trace"
+                  />
+                )}
+              </svg>
+
+              {/* Node 03: Resolved */}
+              <div
+                className={`rounded-xl border p-4 transition-colors ${
+                  isResolved
+                    ? 'bg-status-resolved border-status-resolved text-white shadow-subtle'
+                    : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <CheckCircle2
+                    className={`w-[18px] h-[18px] ${
+                      isResolved ? 'text-white' : 'text-on-surface-muted'
+                    }`}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`font-mono text-xs font-semibold tabular-nums ${
+                      isResolved ? 'text-white/80' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    03
+                  </span>
+                </div>
+                <div
+                  className={`text-[15px] font-headline font-semibold leading-tight ${
+                    isResolved ? '' : 'text-on-background'
+                  }`}
+                >
+                  Resolved
+                </div>
+                <div
+                  className={`text-sm mt-1 truncate tabular-nums ${
+                    isResolved ? 'text-white/85' : 'text-on-surface-variant'
+                  }`}
+                >
+                  {resolvedEntry
+                    ? formatStageTime(resolvedEntry.changedAt)
+                    : isResolved
+                    ? 'Operational'
+                    : 'Pending fix'}
+                </div>
               </div>
             </div>
 
-            {/* Step 3: Resolved / Operational */}
-            <div
-              className={`flex items-center gap-3.5 p-4 rounded-xl border transition-colors ${
-                isResolved
-                  ? 'bg-emerald-50/70 border-status-resolved/30'
-                  : 'bg-surface-container-low border-on-background/10'
-              }`}
-            >
+            {/* Mobile Vertical Pipeline */}
+            <div className="flex flex-col gap-2 sm:hidden">
               <div
-                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                  isResolved
-                    ? 'bg-status-resolved text-white'
-                    : 'bg-surface-container text-on-surface-muted border border-on-background/15'
+                className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                  isOpen
+                    ? 'bg-primary border-primary text-on-primary'
+                    : 'bg-surface-container-low border-primary/30 text-on-background'
                 }`}
               >
-                <CheckCircle2 className="w-[18px] h-[18px]" strokeWidth={1.6} />
+                <div className="flex items-center gap-3 min-w-0">
+                  <Check className={`w-4 h-4 shrink-0 ${isOpen ? 'text-white' : 'text-primary'}`} strokeWidth={2} />
+                  <div className="min-w-0">
+                    <div className="text-[15px] font-headline font-semibold truncate">01 · Report filed</div>
+                    <div className={`text-sm truncate tabular-nums ${isOpen ? 'text-white/85' : 'text-on-surface-variant'}`}>
+                      {formatStageTime(report.createdAt)}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="min-w-0">
-                <span
-                  className={`font-headline font-semibold text-[15px] block truncate ${
-                    isResolved ? 'text-status-resolved' : 'text-on-surface-variant'
-                  }`}
-                >
-                  3. Resolved
-                </span>
-                <span className="text-sm font-sans text-on-surface-variant block">
-                  {isResolved ? 'Operational' : 'Pending fix'}
-                </span>
+
+              <div className="h-3 w-px bg-on-background/20 ml-5" aria-hidden="true" />
+
+              <div
+                className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                  isUnderRepair
+                    ? 'bg-amber-600 border-amber-600 text-white'
+                    : stageTwoDone
+                    ? 'bg-surface-container-low border-primary/30 text-on-background'
+                    : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Wrench
+                    className={`w-4 h-4 shrink-0 ${
+                      isUnderRepair ? 'text-white' : stageTwoDone ? 'text-primary' : 'text-on-surface-muted'
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                  <div className="min-w-0">
+                    <div className={`text-[15px] font-headline font-semibold truncate ${isUnderRepair || stageTwoDone ? '' : 'text-on-background'}`}>
+                      02 · Under repair
+                    </div>
+                    <div className={`text-sm truncate tabular-nums ${isUnderRepair ? 'text-white/85' : 'text-on-surface-variant'}`}>
+                      {inProgressEntry
+                        ? formatStageTime(inProgressEntry.changedAt)
+                        : stageTwoDone
+                        ? 'Completed'
+                        : 'Awaiting technician'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="h-3 w-px bg-on-background/20 ml-5" aria-hidden="true" />
+
+              <div
+                className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 ${
+                  isResolved
+                    ? 'bg-status-resolved border-status-resolved text-white'
+                    : 'bg-surface-container-low border-on-background/10 text-on-surface-muted'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 ${isResolved ? 'text-white' : 'text-on-surface-muted'}`}
+                    strokeWidth={1.75}
+                  />
+                  <div className="min-w-0">
+                    <div className={`text-[15px] font-headline font-semibold truncate ${isResolved ? '' : 'text-on-background'}`}>
+                      03 · Resolved
+                    </div>
+                    <div className={`text-sm truncate tabular-nums ${isResolved ? 'text-white/85' : 'text-on-surface-variant'}`}>
+                      {resolvedEntry
+                        ? formatStageTime(resolvedEntry.changedAt)
+                        : isResolved
+                        ? 'Operational'
+                        : 'Pending fix'}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
       </div>
 

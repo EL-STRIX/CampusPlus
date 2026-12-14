@@ -60,10 +60,39 @@ h6 {
   animation: modalScaleIn 180ms var(--ease-out-expo) both;
 }
 
+@keyframes diagramPulse {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.diagram-trace {
+  stroke-dasharray: 20 100;
+  stroke-dashoffset: 120;
+  animation: diagramPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fadeIn,
   .animate-scaleUp {
     animation: none;
+  }
+  .diagram-trace {
+    animation: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    opacity: 0.45;
   }
 }
 
