@@ -93,63 +93,62 @@ export default function NeedsReviewPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
-        <div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="text-2xl font-headline font-semibold text-on-surface tracking-tight">
-              Needs review queue
-            </h2>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-mono font-medium tabular-nums bg-primary/10 text-primary border border-primary/20">
-              {flaggedReports.length} flagged
-            </span>
-          </div>
-          <p className="text-[14px] font-sans text-on-surface-variant mt-1">
-            Reports without asset tags awaiting manual comparison against open tickets in the same room.
-          </p>
+    <div className="space-y-5 animate-fadeIn">
+      {/* Compact Queue Summary Bar */}
+      <div className="bg-surface-container-lowest px-5 py-4 rounded-2xl border border-on-background/10 shadow-subtle flex items-center justify-between gap-4">
+        <div className="flex items-baseline gap-2.5">
+          <span className="text-xl font-mono font-semibold text-on-background tabular-nums">
+            {loading ? '—' : flaggedReports.length}
+          </span>
+          <span className="text-[15px] font-sans font-medium text-on-surface-variant">
+            {flaggedReports.length === 1 ? 'report awaiting review' : 'reports awaiting review'}
+          </span>
         </div>
+
+        <span className="text-sm font-mono text-on-surface-muted hidden sm:inline">
+          Missing asset tags
+        </span>
       </div>
 
       {actionSuccess && (
-        <div className="px-4 py-3 rounded-xl bg-emerald-50/70 border border-status-resolved/25 text-status-resolved text-[13px] font-medium flex items-center justify-between gap-3 animate-fadeIn">
+        <div className="px-4 py-3.5 rounded-xl bg-emerald-50/70 border border-status-resolved/25 text-status-resolved text-sm font-medium flex items-center justify-between gap-3 animate-fadeIn">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <CheckCircle2 className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
             <span>{actionSuccess}</span>
           </span>
           <button
             type="button"
             onClick={() => setActionSuccess(null)}
-            className="p-1 rounded-md text-status-resolved hover:bg-status-resolved/10 transition-colors"
+            className="p-1.5 rounded-md text-status-resolved hover:bg-status-resolved/10 transition-colors"
             aria-label="Dismiss notification"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.6} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="px-4 py-3 rounded-xl bg-red-50/70 border border-status-rejected/25 text-status-rejected text-[13px] font-medium flex items-center gap-2.5">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="px-4 py-3.5 rounded-xl bg-red-50/70 border border-status-rejected/25 text-status-rejected text-sm font-medium flex items-center gap-2.5">
+          <AlertTriangle className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
         <div className="py-20 text-center text-on-surface-variant">
-          <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-3" />
-          <p className="text-[13px] font-headline font-medium">Loading review queue...</p>
+          <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-3" strokeWidth={1.6} />
+          <p className="text-sm font-headline font-medium">Loading review queue</p>
         </div>
       ) : flaggedReports.length === 0 ? (
         <Card bodyClassName="py-16 text-center">
           <div className="w-12 h-12 rounded-xl bg-status-resolved/10 text-status-resolved flex items-center justify-center mx-auto mb-4">
-            <CheckCircle2 className="w-6 h-6" />
+            <CheckCircle2 className="w-6 h-6" strokeWidth={1.6} />
           </div>
-          <h3 className="font-headline font-semibold text-base text-on-surface mb-1.5">
+          <h3 className="font-headline font-semibold text-lg text-on-background mb-1.5">
             Review queue is clear
           </h3>
-          <p className="text-[13px] font-sans text-on-surface-muted max-w-md mx-auto">
-            No equipment reports currently require manual deduplication review.
+          <p className="text-[15px] font-sans text-on-surface-muted max-w-md mx-auto">
+            No missing-tag reports await manual verification
           </p>
         </Card>
       ) : (
@@ -157,40 +156,35 @@ export default function NeedsReviewPage() {
           {flaggedReports.map((report) => (
             <section
               key={report.id}
-              className="bg-surface-container-lowest rounded-2xl border border-on-background/10 p-6 shadow-card space-y-5"
+              className="bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle overflow-hidden"
             >
               {/* Flagged Item Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-on-background/10">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <AlertTriangle className="w-4 h-4" />
+              <div className="px-6 py-4 bg-surface-container-low/50 border-b border-on-background/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.6} />
                   </span>
-                  <h3 className="font-headline font-semibold text-base text-on-surface">
-                    Flagged fault:{' '}
-                    <span className="capitalize">{report.deviceType.replace('_', ' ')}</span>
+                  <h3 className="font-headline font-semibold text-lg text-on-background capitalize">
+                    {report.deviceType.replace('_', ' ')}
                   </h3>
-                  <span className="text-[11px] font-mono text-on-surface-muted bg-surface-container px-2 py-0.5 rounded-md border border-on-background/5">
-                    Tag: missing / illegible
+                  <span className="text-[13px] font-mono font-medium text-on-surface-variant bg-surface-container px-2.5 py-0.5 rounded-md border border-on-background/10">
+                    Missing tag
                   </span>
                 </div>
-                <span className="text-[13px] font-sans text-on-surface-variant tabular-nums">
-                  {report.buildingName} · Room{' '}
-                  <strong className="font-semibold text-on-surface">{report.roomName}</strong>
+                <span className="text-[15px] font-sans font-medium text-on-background tabular-nums">
+                  {report.buildingName} · Room {report.roomName}
                 </span>
               </div>
 
-              {/* Side-by-Side 50/50 Comparison Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-                {/* Left: Flagged / Incoming Unmatched Report */}
-                <div className="bg-surface-container-low p-5 rounded-xl border border-on-background/10 flex flex-col justify-between h-full">
+              {/* Split 50/50 Comparison Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-on-background/10">
+                {/* Left: Incoming Unmatched Report */}
+                <div className="p-6 flex flex-col justify-between gap-5">
                   <div>
-                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-on-background/10">
-                      <span className="text-[12px] font-headline font-semibold text-primary flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                        Incoming unmatched report
-                      </span>
-                      <span className="text-[11px] font-mono text-on-surface-muted bg-surface-container-lowest px-2 py-0.5 rounded-md border border-on-background/10">
-                        Pending review
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="text-[15px] font-headline font-semibold text-primary flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                        <span>Incoming report</span>
                       </span>
                     </div>
 
@@ -198,46 +192,45 @@ export default function NeedsReviewPage() {
                       <button
                         type="button"
                         onClick={() => setPreviewPhoto(getFullImageUrl(report.photoUrl))}
-                        className="w-28 h-24 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 cursor-zoom-in relative group shrink-0 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="w-28 h-24 rounded-xl bg-surface-container overflow-hidden border border-on-background/10 cursor-zoom-in relative group shrink-0 focus:outline-none focus:ring-2 focus:ring-primary/30"
                         title="Expand evidence photo"
                       >
                         <img
                           src={getFullImageUrl(report.photoUrl)}
                           alt="Flagged evidence"
-                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                         />
                         <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                          <Maximize2 className="w-4 h-4" />
+                          <Maximize2 className="w-4 h-4" strokeWidth={1.6} />
                         </div>
                       </button>
 
-                      <div className="min-w-0 text-[13px] font-sans space-y-1.5">
-                        <span className="font-headline font-semibold text-sm text-on-surface block capitalize truncate">
+                      <div className="min-w-0 font-sans space-y-1.5">
+                        <span className="font-headline font-semibold text-base text-on-background block capitalize truncate">
                           {report.deviceType.replace('_', ' ')}
                         </span>
-                        <p className="text-on-surface-variant truncate">
-                          <span className="text-on-surface-muted">Reporter:</span>{' '}
-                          <span className="font-mono text-xs text-on-surface">
+                        <p className="text-sm text-on-surface-variant truncate">
+                          <span className="font-mono font-semibold text-on-background">
                             {report.reporters?.[0]?.studentCode}
                           </span>{' '}
-                          ({report.reporters?.[0]?.department})
+                          · {report.reporters?.[0]?.department}
                         </p>
                         {report.labType && (
-                          <p className="text-on-surface-variant truncate">
-                            <span className="text-on-surface-muted">Lab:</span> {report.labType}
+                          <p className="text-sm text-on-surface-muted truncate">
+                            {report.labType}
                           </p>
                         )}
                       </div>
                     </div>
 
                     {report.reporters?.[0]?.notes && (
-                      <div className="p-3 rounded-lg bg-surface-container-lowest border border-on-background/10 text-[13px] font-sans text-on-surface-variant leading-relaxed">
+                      <div className="p-3.5 rounded-xl bg-surface-container-low border border-on-background/10 text-[15px] font-sans text-on-surface-variant leading-relaxed">
                         &ldquo;{report.reporters[0].notes}&rdquo;
                       </div>
                     )}
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-on-background/10 flex flex-wrap items-center justify-between gap-2">
+                  <div className="pt-4 border-t border-on-background/10 flex flex-wrap items-center justify-between gap-2.5">
                     <Button
                       variant="outline"
                       size="sm"
@@ -251,35 +244,32 @@ export default function NeedsReviewPage() {
                       onClick={() => handleKeepSeparate(report.id)}
                       disabled={processingAction}
                     >
-                      Keep as separate ticket
+                      Keep separate ticket
                     </Button>
                   </div>
                 </div>
 
-                {/* Right: Suggested Candidate Matches */}
-                <div className="bg-surface-container-low p-5 rounded-xl border border-on-background/10 flex flex-col justify-between h-full">
+                {/* Right: Candidate Matches in Same Room */}
+                <div className="p-6 bg-surface-container-low/35 flex flex-col justify-between gap-4">
                   <div className="flex flex-col h-full">
-                    <div className="flex items-center justify-between pb-3 mb-4 border-b border-on-background/10">
-                      <span className="text-[12px] font-headline font-semibold text-on-surface flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5 text-primary" />
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="text-[15px] font-headline font-semibold text-on-background flex items-center gap-2">
+                        <Target className="w-4 h-4 text-primary shrink-0" strokeWidth={1.6} />
                         <span>
-                          Candidate matches in same room{' '}
+                          Room {report.roomName} matches{' '}
                           <span className="font-mono text-on-surface-muted tabular-nums">
                             ({report.suggestedMatches?.length || 0})
                           </span>
                         </span>
                       </span>
-                      <span className="text-[12px] font-sans text-on-surface-muted tabular-nums">
-                        Room <strong className="font-semibold text-on-surface">{report.roomName}</strong>
-                      </span>
                     </div>
 
                     {report.suggestedMatches && report.suggestedMatches.length > 0 ? (
-                      <div className="space-y-3">
+                      <div className="space-y-3.5">
                         {report.suggestedMatches.map((candidate) => (
                           <div
                             key={candidate.id}
-                            className="bg-surface-container-lowest p-4 rounded-xl border border-on-background/10 hover:border-primary/40 transition-colors space-y-3"
+                            className="bg-surface-container-lowest p-4 rounded-xl border border-on-background/10 hover:border-primary/40 transition-colors space-y-3.5"
                           >
                             <div className="flex gap-3.5 items-start">
                               <button
@@ -291,31 +281,31 @@ export default function NeedsReviewPage() {
                                 <img
                                   src={getFullImageUrl(candidate.photoUrl)}
                                   alt="Candidate evidence"
-                                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                                 />
                               </button>
 
-                              <div className="min-w-0 text-[13px] font-sans space-y-1 flex-1">
+                              <div className="min-w-0 font-sans space-y-1 flex-1">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="font-headline font-semibold text-sm text-on-surface block capitalize truncate">
+                                  <span className="font-headline font-semibold text-base text-on-background block capitalize truncate">
                                     {candidate.deviceType.replace('_', ' ')}
                                   </span>
                                   <Badge status={candidate.status} />
                                 </div>
-                                <p className="text-on-surface-variant">
-                                  Asset tag:{' '}
-                                  <strong className="font-mono text-xs font-medium text-on-surface">
+                                <p className="text-sm text-on-surface-variant">
+                                  Tag:{' '}
+                                  <strong className="font-mono font-semibold text-on-background tabular-nums">
                                     {candidate.deviceNumber || 'N/A'}
                                   </strong>
                                 </p>
-                                <p className="text-xs text-on-surface-muted tabular-nums">
-                                  {candidate.reportCount} existing student{' '}
+                                <p className="text-sm text-on-surface-muted tabular-nums">
+                                  {candidate.reportCount}{' '}
                                   {candidate.reportCount === 1 ? 'report' : 'reports'}
                                 </p>
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-end gap-2 pt-3 border-t border-on-background/10">
+                            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-on-background/10">
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -326,7 +316,7 @@ export default function NeedsReviewPage() {
                               <Button
                                 variant="primary"
                                 size="sm"
-                                icon={<ArrowRight className="w-3.5 h-3.5" />}
+                                icon={<ArrowRight className="w-4 h-4" strokeWidth={1.6} />}
                                 onClick={() => {
                                   setSelectedFlagged(report);
                                   setSelectedTargetId(candidate.id);
@@ -340,8 +330,8 @@ export default function NeedsReviewPage() {
                         ))}
                       </div>
                     ) : (
-                      <div className="p-8 rounded-xl bg-surface-container-lowest text-center text-[13px] text-on-surface-muted border border-on-background/10 my-auto">
-                        No open tickets found in Room {report.roomName}. Keep this report as a separate ticket.
+                      <div className="p-8 rounded-xl bg-surface-container-lowest text-center text-[15px] text-on-surface-muted border border-on-background/10 my-auto">
+                        No open tickets in Room {report.roomName}
                       </div>
                     )}
                   </div>
@@ -362,8 +352,8 @@ export default function NeedsReviewPage() {
         title="Confirm report merge"
       >
         <div className="space-y-4">
-          <p className="text-[13px] font-sans text-on-surface-variant leading-relaxed">
-            Merge this report into the selected ticket? Student reporter records and evidence notes will be attached to the primary ticket.
+          <p className="text-[15px] font-sans text-on-surface-variant leading-relaxed">
+            Merge this report into the selected ticket? Student submissions and evidence notes will transfer to the primary ticket.
           </p>
 
           <div className="flex justify-end gap-2 pt-2">
@@ -384,7 +374,7 @@ export default function NeedsReviewPage() {
               onClick={handleConfirmMerge}
               loading={processingAction}
             >
-              Confirm & merge
+              Confirm merge
             </Button>
           </div>
         </div>
@@ -398,14 +388,14 @@ export default function NeedsReviewPage() {
         maxWidth="max-w-2xl"
       >
         {detailModalReport && (
-          <div className="space-y-5 text-[13px] font-sans">
+          <div className="space-y-5 text-sm font-sans">
             {/* Header / Summary */}
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between pb-4 border-b border-on-background/10">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => setPreviewPhoto(getFullImageUrl(detailModalReport.photoUrl))}
-                  className="w-14 h-14 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 cursor-zoom-in shrink-0"
+                  className="w-16 h-16 rounded-lg bg-surface-container overflow-hidden border border-on-background/10 cursor-zoom-in shrink-0"
                   title="Expand photo"
                 >
                   <img
@@ -415,11 +405,11 @@ export default function NeedsReviewPage() {
                   />
                 </button>
                 <div>
-                  <h4 className="font-headline font-semibold text-sm text-on-surface capitalize">
+                  <h4 className="font-headline font-semibold text-base text-on-background capitalize">
                     {detailModalReport.deviceType?.replace('_', ' ')}
                   </h4>
-                  <span className="font-mono text-xs text-on-surface-muted">
-                    Asset tag: {detailModalReport.deviceNumber || 'N/A (missing)'}
+                  <span className="font-mono text-sm text-on-surface-muted">
+                    Tag: {detailModalReport.deviceNumber || 'Missing'}
                   </span>
                 </div>
               </div>
@@ -427,37 +417,37 @@ export default function NeedsReviewPage() {
             </div>
 
             {/* Location & Context Grid */}
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-surface-container-low border border-on-background/10">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-surface-container-low border border-on-background/10">
               <div>
-                <dt className="text-xs font-medium text-on-surface-muted">
-                  Campus location
+                <dt className="text-[13px] font-medium text-on-surface-muted">
+                  Location
                 </dt>
-                <dd className="font-medium text-on-surface mt-0.5 tabular-nums">
+                <dd className="text-[15px] font-medium text-on-background mt-0.5 tabular-nums">
                   {detailModalReport.buildingName} · Room {detailModalReport.roomName}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-on-surface-muted">
-                  Laboratory domain
+                <dt className="text-[13px] font-medium text-on-surface-muted">
+                  Laboratory
                 </dt>
-                <dd className="font-medium text-on-surface mt-0.5 truncate">
+                <dd className="text-[15px] font-medium text-on-background mt-0.5 truncate">
                   {detailModalReport.labType || 'General Lab'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-on-surface-muted">
-                  Total submissions
+                <dt className="text-[13px] font-medium text-on-surface-muted">
+                  Submissions
                 </dt>
-                <dd className="font-semibold text-primary mt-0.5 tabular-nums">
-                  {detailModalReport.reportCount || 1} student{' '}
+                <dd className="text-[15px] font-semibold text-primary mt-0.5 tabular-nums">
+                  {detailModalReport.reportCount || 1}{' '}
                   {detailModalReport.reportCount === 1 ? 'submission' : 'submissions'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-on-surface-muted">
+                <dt className="text-[13px] font-medium text-on-surface-muted">
                   Logged at
                 </dt>
-                <dd className="font-medium text-on-surface mt-0.5 tabular-nums">
+                <dd className="text-[15px] font-medium text-on-background mt-0.5 tabular-nums">
                   {detailModalReport.createdAt ? new Date(detailModalReport.createdAt).toLocaleDateString(undefined, {
                     month: 'short',
                     day: 'numeric',
@@ -471,14 +461,14 @@ export default function NeedsReviewPage() {
             {/* Reporter Information & Student Notes */}
             {detailModalReport.reporters && detailModalReport.reporters.length > 0 && (
               <div className="space-y-3">
-                <span className="text-xs font-headline font-semibold text-on-surface block tabular-nums">
-                  Attached student submissions ({detailModalReport.reporters.length})
+                <span className="text-sm font-headline font-semibold text-on-background block tabular-nums">
+                  Student submissions ({detailModalReport.reporters.length})
                 </span>
                 <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
                   {detailModalReport.reporters.map((rep, idx) => (
-                    <div key={rep.id || idx} className="p-3 rounded-lg bg-surface-container-lowest border border-on-background/10 space-y-1.5">
-                      <div className="flex justify-between items-center text-xs gap-2">
-                        <span className="font-mono font-medium text-on-surface">
+                    <div key={rep.id || idx} className="p-3.5 rounded-lg bg-surface-container-lowest border border-on-background/10 space-y-1.5">
+                      <div className="flex justify-between items-center text-sm gap-2">
+                        <span className="font-mono font-semibold text-on-background">
                           {rep.studentCode}
                         </span>
                         <span className="text-on-surface-muted">
@@ -486,7 +476,7 @@ export default function NeedsReviewPage() {
                         </span>
                       </div>
                       {rep.notes && (
-                        <p className="text-xs text-on-surface-variant bg-surface-container-low px-2.5 py-2 rounded-md border border-on-background/5">
+                        <p className="text-sm text-on-surface-variant bg-surface-container-low px-3 py-2 rounded-md border border-on-background/5">
                           &ldquo;{rep.notes}&rdquo;
                         </p>
                       )}
@@ -501,10 +491,10 @@ export default function NeedsReviewPage() {
               <Link
                 to={`/reports/${detailModalReport.id}`}
                 target="_blank"
-                className="text-xs font-headline font-medium text-primary hover:underline inline-flex items-center gap-1.5"
+                className="text-sm font-headline font-semibold text-primary hover:underline inline-flex items-center gap-1.5"
               >
                 <span>Open full ticket page</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-4 h-4" strokeWidth={1.6} />
               </Link>
               <Button
                 variant="outline"
@@ -530,7 +520,7 @@ export default function NeedsReviewPage() {
             <img
               src={previewPhoto}
               alt="Full evidence"
-              className="max-h-[70vh] w-auto object-contain rounded-lg border border-on-background/10"
+              className="max-h-[70vh] w-auto object-contain rounded-xl border border-on-background/10"
             />
           </div>
         )}
