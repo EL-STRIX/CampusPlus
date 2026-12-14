@@ -434,7 +434,6 @@ For in-depth architectural diagrams, database entity relationship schemas, API s
 - [`docs/architecture.md`](docs/architecture.md) — **System Architecture**, Security & Database ERD
 - [`docs/design.md`](docs/design.md) — **Design System**, Tokens & UI Guidelines
 - [`docs/phases.md`](docs/phases.md) — **Implementation & Verification Tracker**
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — **Contribution Guidelines** & Git Workflow
 - [`SECURITY.md`](SECURITY.md) — **Security Policy** & Vulnerability Disclosure Process
 
 ---
