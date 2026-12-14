@@ -52,12 +52,68 @@ h6 {
   }
 }
 
+@keyframes barScaleIn {
+  from {
+    transform: scaleX(0);
+    opacity: 0.5;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dropdownOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .animate-fadeIn {
-  animation: enterFadeRise 220ms var(--ease-out-expo) both;
+  animation: enterFadeRise 260ms var(--ease-out-expo) both;
+}
+
+.animate-stagger-1 {
+  animation: enterFadeRise 320ms var(--ease-out-expo) 40ms both;
+}
+
+.animate-stagger-2 {
+  animation: enterFadeRise 340ms var(--ease-out-expo) 100ms both;
+}
+
+.animate-stagger-3 {
+  animation: enterFadeRise 360ms var(--ease-out-expo) 160ms both;
 }
 
 .animate-scaleUp {
   animation: modalScaleIn 180ms var(--ease-out-expo) both;
+}
+
+.animate-dropdown {
+  transform-origin: top center;
+  animation: dropdownOpen 170ms var(--ease-out-expo) both;
+}
+
+.animate-barGrow {
+  transform-origin: left center;
+  animation: barScaleIn 520ms var(--ease-out-expo) 120ms both;
+}
+
+.hover-lift {
+  transition: transform 180ms var(--ease-out-expo), border-color 150ms ease-out, box-shadow 180ms ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+.hover-lift:active {
+  transform: translateY(0);
 }
 
 @keyframes diagramPulse {
@@ -83,10 +139,24 @@ h6 {
   animation: diagramPulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.diagram-trace-delay-1 {
+  animation-delay: 0.65s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fadeIn,
-  .animate-scaleUp {
+  .animate-stagger-1,
+  .animate-stagger-2,
+  .animate-stagger-3,
+  .animate-scaleUp,
+  .animate-dropdown,
+  .animate-barGrow {
     animation: none;
+  }
+  .hover-lift,
+  .hover-lift:hover {
+    transition: none;
+    transform: none;
   }
   .diagram-trace {
     animation: none;

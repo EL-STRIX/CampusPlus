@@ -70,7 +70,7 @@ export default function LoginPage() {
           </div>
 
           {/* Anchor Statement */}
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 animate-stagger-1">
             <h1 className="font-headline font-semibold text-2xl sm:text-[28px] text-white tracking-tight leading-snug">
               Campus equipment maintenance console
             </h1>
@@ -79,9 +79,9 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Subtle Workflow Signature (desktop) */}
-          <div className="hidden lg:grid grid-cols-3 gap-2 pt-5 border-t border-white/15">
-            <div className="rounded-lg bg-white/[0.08] border border-white/15 px-3 py-2.5">
+          {/* Live Connected Workflow Signature (desktop) */}
+          <div className="hidden lg:grid grid-cols-[1fr_22px_1fr_22px_1fr] items-center pt-5 border-t border-white/15 animate-stagger-2">
+            <div className="rounded-lg bg-white/[0.08] border border-white/15 px-3 py-2.5 transition-colors hover:bg-white/[0.12]">
               <div className="flex items-center justify-between text-white/75 mb-1">
                 <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                 <span className="font-mono text-[11px] tabular-nums">01</span>
@@ -89,7 +89,12 @@ export default function LoginPage() {
               <span className="text-xs font-headline font-semibold text-white block">Filed</span>
             </div>
 
-            <div className="rounded-lg bg-white/[0.08] border border-white/15 px-3 py-2.5">
+            <svg viewBox="0 0 22 16" className="w-full h-4 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="8" x2="22" y2="8" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+              <line x1="0" y1="8" x2="22" y2="8" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" className="diagram-trace" />
+            </svg>
+
+            <div className="rounded-lg bg-white/[0.08] border border-white/15 px-3 py-2.5 transition-colors hover:bg-white/[0.12]">
               <div className="flex items-center justify-between text-white/75 mb-1">
                 <Wrench className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span className="font-mono text-[11px] tabular-nums">02</span>
@@ -97,7 +102,12 @@ export default function LoginPage() {
               <span className="text-xs font-headline font-semibold text-white block">Repair</span>
             </div>
 
-            <div className="rounded-lg bg-white/[0.08] border border-white/15 px-3 py-2.5">
+            <svg viewBox="0 0 22 16" className="w-full h-4 overflow-visible" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="8" x2="22" y2="8" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+              <line x1="0" y1="8" x2="22" y2="8" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" className="diagram-trace diagram-trace-delay-1" />
+            </svg>
+
+            <div className="rounded-lg bg-white/[0.08] border border-white/15 px-3 py-2.5 transition-colors hover:bg-white/[0.12]">
               <div className="flex items-center justify-between text-white/75 mb-1">
                 <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span className="font-mono text-[11px] tabular-nums">03</span>
@@ -108,7 +118,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right Sign-In Form */}
-        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center animate-stagger-2">
           <div className="mb-6">
             <h2 className="font-headline font-semibold text-2xl sm:text-[26px] text-on-background tracking-tight">
               Sign in

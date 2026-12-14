@@ -99,7 +99,7 @@ export default function DashboardPage() {
       {/* Unified 4-Column Status Ledger */}
       <section
         aria-label="Ticket status counts"
-        className="bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle grid grid-cols-2 lg:grid-cols-4 overflow-hidden"
+        className="bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle grid grid-cols-2 lg:grid-cols-4 overflow-hidden animate-stagger-1"
       >
         {statTiles.map((tile, idx) => (
           <button
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                 {loading ? '—' : tile.value}
               </span>
               <ChevronRight
-                className="w-4 h-4 text-on-surface-muted opacity-0 group-hover:opacity-100 transition-opacity"
+                className="w-4 h-4 text-on-surface-muted opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[opacity,transform] duration-150"
                 strokeWidth={1.6}
                 aria-hidden="true"
               />
@@ -137,7 +137,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Asymmetric Distribution & Review Strip */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-stagger-2">
         {/* Left 8 cols: Ticket Distribution */}
         <div className="lg:col-span-8 bg-surface-container-lowest rounded-2xl border border-on-background/10 shadow-subtle p-6 flex flex-col justify-between gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -157,36 +157,36 @@ export default function DashboardPage() {
 
           <div className="h-4 w-full rounded-lg overflow-hidden bg-surface-container flex gap-1">
             {!loading && totalPipeline > 0 ? (
-              <>
+              <div className="h-full w-full flex gap-1 animate-barGrow">
                 {summary.open > 0 && (
                   <div
                     style={{ width: `${(summary.open / totalPipeline) * 100}%` }}
-                    className="bg-status-open h-full first:rounded-l-lg last:rounded-r-lg"
+                    className="bg-status-open h-full first:rounded-l-lg last:rounded-r-lg transition-[width] duration-300"
                     title={`Open: ${summary.open}`}
                   />
                 )}
                 {summary.inProgress > 0 && (
                   <div
                     style={{ width: `${(summary.inProgress / totalPipeline) * 100}%` }}
-                    className="bg-status-in-progress h-full first:rounded-l-lg last:rounded-r-lg"
+                    className="bg-status-in-progress h-full first:rounded-l-lg last:rounded-r-lg transition-[width] duration-300"
                     title={`In progress: ${summary.inProgress}`}
                   />
                 )}
                 {summary.resolved > 0 && (
                   <div
                     style={{ width: `${(summary.resolved / totalPipeline) * 100}%` }}
-                    className="bg-status-resolved h-full first:rounded-l-lg last:rounded-r-lg"
+                    className="bg-status-resolved h-full first:rounded-l-lg last:rounded-r-lg transition-[width] duration-300"
                     title={`Resolved: ${summary.resolved}`}
                   />
                 )}
                 {summary.rejected > 0 && (
                   <div
                     style={{ width: `${(summary.rejected / totalPipeline) * 100}%` }}
-                    className="bg-status-rejected h-full first:rounded-l-lg last:rounded-r-lg"
+                    className="bg-status-rejected h-full first:rounded-l-lg last:rounded-r-lg transition-[width] duration-300"
                     title={`Rejected: ${summary.rejected}`}
                   />
                 )}
-              </>
+              </div>
             ) : null}
           </div>
 
@@ -211,10 +211,10 @@ export default function DashboardPage() {
         {/* Right 4 cols: Needs Review Action Panel */}
         <Link
           to="/needs-review"
-          className={`lg:col-span-4 rounded-2xl p-6 border flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+          className={`group lg:col-span-4 rounded-2xl p-6 border flex flex-col justify-between hover-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
             summary.needsReview > 0
-              ? 'bg-primary/[0.04] border-primary/25 hover:border-primary/50'
-              : 'bg-surface-container-lowest border-on-background/10 hover:border-primary/40 shadow-subtle'
+              ? 'bg-primary/[0.04] border-primary/25 hover:border-primary/50 hover:shadow-card'
+              : 'bg-surface-container-lowest border-on-background/10 hover:border-primary/40 shadow-subtle hover:shadow-card'
           }`}
         >
           <div className="flex items-center justify-between gap-3">
@@ -238,7 +238,11 @@ export default function DashboardPage() {
           <div className="pt-4 border-t border-on-background/10 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-[15px] font-headline font-semibold text-primary">
               <span>Review queue</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
+              <ArrowRight
+                className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-150"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
             </span>
           </div>
         </Link>
@@ -247,6 +251,7 @@ export default function DashboardPage() {
       {/* Active Open Reports Table */}
       <Card
         title="Active open reports"
+        className="animate-stagger-3"
         action={
           <Link
             to="/reports"
